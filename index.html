@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NODUS FLOW · RESICO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B2A5E;--navy2:#142047;--navy3:#243478;
+  --navy-lt:#E8EDF8;--navy-md:#C2CEEC;
+  --bg:#F4F6FB;--surface:#FFFFFF;--border:#D1D9EF;--border2:#B8C4E0;
+  --text:#0F1C3F;--text2:#3D4E7A;--text3:#7A8DB8;
+  --green:#1D6B38;--green2:#2E8B4A;--green3:#155227;
+  --purple:#7C3AED;--purple2:#6D28D9;--purple-lt:#EDE9FE;--purple-md:#C4B5FD;
+  --ok:#065F46;--ok-bg:#D1FAE5;
+  --warn:#92400E;--warn-bg:#FEF3C7;
+  --err:#991B1B;--err-bg:#FEE2E2;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;
+}
+html{font-size:14px}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;display:flex;flex-direction:column;line-height:1.5}
+
+/* ── HEADER ── */
+header{padding:0 32px;height:60px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(27,42,94,.2)}
+.logo{display:flex;align-items:center;gap:14px}
+.logo-mark{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;color:#fff}
+.logo-text{font-size:15px;font-weight:600;color:#fff}
+.logo-firm{font-size:11px;color:rgba(255,255,255,.5);margin-left:2px}
+.header-tags{display:flex;gap:8px;align-items:center}
+.tag{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:20px;letter-spacing:.04em}
+.tag-flow{color:rgba(255,255,255,.5);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}
+.tag-resico{color:#fff;background:var(--purple);border:1px solid var(--purple2);font-weight:700}
+
+/* ── WIZARD STEPS ── */
+.wizard-nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px}
+.steps{display:flex;max-width:760px;margin:0 auto}
+.step{flex:1;display:flex;align-items:center;gap:10px;padding:16px 0;position:relative;cursor:default}
+.step:not(:last-child)::after{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:1px;height:24px;background:var(--border)}
+.step-num{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text3);flex-shrink:0;transition:all .2s}
+.step-info{flex:1;min-width:0}
+.step-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);transition:color .2s}
+.step-sub{font-size:11px;color:var(--text3);transition:color .2s}
+.step.active .step-num{border-color:var(--navy);background:var(--navy);color:#fff}
+.step.active .step-label{color:var(--navy)}
+.step.active .step-sub{color:var(--text2)}
+.step.done .step-num{border-color:var(--green2);background:var(--green2);color:#fff}
+.step.done .step-label{color:var(--green)}
+
+/* ── MAIN ── */
+main{flex:1;padding:32px;max-width:820px;margin:0 auto;width:100%}
+.screen{display:none}
+.screen.active{display:block}
+
+/* ── PASO 1: CLIENTE ── */
+.client-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:28px 32px;margin-bottom:20px}
+.card-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;letter-spacing:.01em}
+.card-sub{font-size:12px;color:var(--text3);margin-bottom:22px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.field-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase}
+.field input,.field select{background:var(--surface);border:1.5px solid var(--border);color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 13px;border-radius:8px;outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+.field input:focus,.field select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(27,42,94,.1)}
+.field input::placeholder{color:var(--text3)}
+.field input.auto{color:var(--navy);font-weight:600;border-color:var(--navy-md);background:var(--navy-lt)}
+.toggle-row{display:flex;gap:24px;margin-bottom:16px}
+.toggle-opt{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.toggle-opt input[type=radio]{accent-color:var(--purple);width:16px;height:16px;cursor:pointer}
+.toggle-opt span{font-size:12px;font-weight:500;color:var(--text2)}
+.toggle-opt input:checked+span{color:var(--purple);font-weight:700}
+.switch-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--purple-lt);border-radius:8px;border:1px solid var(--purple-md);margin-bottom:16px}
+.switch-row span{font-size:12px;color:var(--purple2);font-weight:500;flex:1}
+.switch{position:relative;width:42px;height:22px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#C4B5FD;border-radius:22px;transition:.2s;cursor:pointer}
+.slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:var(--purple)}
+.switch input:checked+.slider::before{transform:translateX(20px)}
+
+/* ── ALERTA EXCEL ANTERIOR ── */
+.excel-zone{background:var(--surface);border:2px dashed var(--border2);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:20px;position:relative;overflow:hidden}
+.excel-zone::after{content:'';position:absolute;inset:0;background:var(--navy-lt);opacity:0;transition:opacity .2s;pointer-events:none}
+.excel-zone:hover{border-color:var(--navy);border-style:solid}
+.excel-zone:hover::after{opacity:1}
+.excel-zone.loaded{border-style:solid;border-color:var(--green2);background:#F0FDF4}
+.excel-icon{font-size:32px;margin-bottom:8px;display:block}
+.excel-label{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.excel-hint{font-size:11px;color:var(--text3);line-height:1.6}
+.excel-loaded-info{font-family:var(--mono);font-size:11px;margin-top:8px;color:var(--green);font-weight:600}
+.excel-badge{display:inline-flex;align-items:center;gap:6px;background:#DCFCE7;border:1px solid #86EFAC;color:var(--green);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:8px}
+
+/* ── PASO 2: FACTURAS ── */
+.month-indicator{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--purple-lt);border:1.5px solid var(--purple-md);border-radius:10px;margin-bottom:20px}
+.month-indicator .mi-icon{font-size:20px}
+.month-indicator .mi-text{font-size:12px;color:var(--purple2)}
+.month-indicator .mi-text strong{display:block;font-size:14px;font-weight:700;color:var(--purple);margin-bottom:2px}
+.drop-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.drop{border:1.5px dashed var(--border2);border-radius:10px;padding:32px 20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface);user-select:none;position:relative;overflow:hidden}
+.drop::after{content:'';position:absolute;inset:0;background:var(--navy-lt);opacity:0;transition:opacity .2s;pointer-events:none}
+.drop:hover,.drop.over{border-color:var(--navy);border-style:solid}
+.drop:hover::after,.drop.over::after{opacity:1}
+.drop.loaded{border-style:solid;border-color:var(--navy)}
+.drop-icon{font-size:32px;margin-bottom:10px;display:block;color:var(--border2);transition:color .2s}
+.drop.loaded .drop-icon{color:var(--navy)}
+.drop-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin-bottom:4px}
+.drop-hint{font-size:11px;color:var(--text3);line-height:1.6}
+.drop-count{font-family:var(--mono);font-size:11px;margin-top:10px;color:var(--text3);min-height:16px}
+.drop.loaded .drop-count{color:var(--navy);font-weight:600}
+
+/* ── CONFLICTO MES ── */
+.conflict-banner{display:none;align-items:flex-start;gap:12px;padding:14px 18px;background:var(--warn-bg);border:1.5px solid #FCD34D;border-radius:10px;margin-bottom:16px}
+.conflict-banner.show{display:flex}
+.conflict-banner .cb-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.conflict-banner .cb-body{flex:1;font-size:12px;color:var(--warn)}
+.conflict-banner .cb-body strong{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.conflict-btns{display:flex;gap:8px;margin-top:8px}
+.cbtn{font-size:11px;font-weight:600;padding:6px 14px;border-radius:6px;border:none;cursor:pointer;transition:all .15s}
+.cbtn-replace{background:#F59E0B;color:#fff}
+.cbtn-replace:hover{background:#D97706}
+.cbtn-cancel{background:#E5E7EB;color:var(--text2)}
+.cbtn-cancel:hover{background:#D1D5DB}
+
+/* ── MESES ACUMULADOS ── */
+.months-summary{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:20px}
+.ms-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:12px}
+.months-grid{display:flex;flex-wrap:wrap;gap:8px}
+.month-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-family:var(--mono);font-size:11px;font-weight:600}
+.month-chip.existing{background:#DCFCE7;color:var(--green);border:1px solid #86EFAC}
+.month-chip.new{background:var(--purple-lt);color:var(--purple);border:1px solid var(--purple-md)}
+.month-chip.empty{background:var(--navy-lt);color:var(--text3);border:1px solid var(--border)}
+
+/* ── PASO 3: RESUMEN ── */
+.summary-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;margin-bottom:16px;overflow:hidden}
+.sc-header{padding:16px 22px;background:var(--navy);display:flex;align-items:center;gap:10px}
+.sc-header-icon{font-size:18px}
+.sc-header-title{font-size:13px;font-weight:700;color:#fff}
+.sc-body{padding:20px 22px}
+.sc-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.sc-row:last-child{border-bottom:none}
+.sc-lbl{font-size:12px;color:var(--text2)}
+.sc-val{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--navy)}
+.sc-val.ok{color:var(--ok)}
+.sc-val.warn{color:var(--warn)}
+.sc-val.purple{color:var(--purple)}
+.alert-box{padding:12px 16px;border-radius:8px;font-size:12px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start}
+.alert-box.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #FCD34D}
+.alert-box.ok{background:var(--ok-bg);color:var(--ok);border:1px solid #6EE7B7}
+.alert-box .ab-icon{font-size:16px;flex-shrink:0}
+.isr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.isr-chip{background:var(--purple-lt);border:1px solid var(--purple-md);border-radius:8px;padding:10px 12px}
+.isr-chip-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--purple2);margin-bottom:4px}
+.isr-chip-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--purple)}
+
+/* ── PROGRESS ── */
+.prog-wrap{margin-bottom:16px;display:none}
+.prog-wrap.show{display:block}
+.prog-label{font-size:11px;color:var(--text3);margin-bottom:6px;font-family:var(--mono)}
+.prog{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--navy),#4B6CD4,var(--navy));background-size:200%;border-radius:3px;transition:width .3s;width:0%;animation:shimmer 1.5s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── LOG ── */
+.log{display:none;background:var(--navy);border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:11px;min-height:70px;max-height:140px;overflow-y:auto;margin-bottom:16px}
+.log.show{display:block}
+.ll{padding:1px 0;line-height:1.7}
+.ll.ok{color:#4ADE80}.ll.info{color:rgba(255,255,255,.4)}.ll.err{color:#F87171}.ll.warn{color:#FCD34D}.ll.pay{color:#A78BFA}.ll.res{color:#C4B5FD}
+
+/* ── BOTONES ── */
+.btn-row{display:grid;gap:12px}
+.btn-row.two{grid-template-columns:1fr 1fr}
+.btn-row.three{grid-template-columns:2fr 1fr 1fr}
+.btn{border:none;font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.03em;padding:14px 20px;border-radius:9px;cursor:pointer;transition:all .18s;text-transform:uppercase;width:100%;position:relative;overflow:hidden}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover:not(:disabled){background:var(--navy2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(27,42,94,.3)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover:not(:disabled){background:var(--green3);transform:translateY(-1px);box-shadow:0 4px 14px rgba(29,107,56,.3)}
+.btn-green2{background:var(--green2);color:#fff}
+.btn-green2:hover:not(:disabled){background:#237840;transform:translateY(-1px)}
+.btn-ghost{background:var(--navy-lt);color:var(--navy);border:1.5px solid var(--navy-md)}
+.btn-ghost:hover:not(:disabled){background:var(--navy-md)}
+.btn:disabled{background:#94A3B8;cursor:not-allowed;color:#e2e8f0;transform:none!important;box-shadow:none!important}
+.btn-progress{position:absolute;left:0;top:0;height:100%;width:0%;background:rgba(255,255,255,.12);transition:width .3s;pointer-events:none}
+.btn.loading .btn-progress{animation:btnLoad 2s ease-in-out}
+@keyframes btnLoad{0%{width:0%}60%{width:75%}100%{width:95%}}
+.btn.done .btn-progress{width:100%;transition:width .15s}
+
+/* ── FOOTER ── */
+footer{padding:12px 32px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);display:flex;justify-content:space-between;background:var(--surface);font-family:var(--mono)}
+.footer-brand{color:var(--navy);font-weight:600}
+
+/* ── MISC ── */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2)}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.page-title{font-size:20px;font-weight:300;letter-spacing:-.02em;margin-bottom:4px}
+.page-title strong{color:var(--navy);font-weight:700}
+.page-desc{font-size:12px;color:var(--text3);margin-bottom:24px;line-height:1.7}
+.title-bar{width:36px;height:3px;background:var(--navy);border-radius:2px;margin-bottom:18px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">B&amp;Q</div>
+    <span class="logo-text">Barajas &amp; Quiñonez</span>
+    <span class="logo-firm">· Servicios Contables</span>
+  </div>
+  <div class="header-tags">
+    <span class="tag tag-flow">NODUS FLOW</span>
+    <span class="tag tag-resico">RESICO</span>
+  </div>
+</header>
+
+<!-- WIZARD NAV -->
+<div class="wizard-nav">
+  <div class="steps">
+    <div class="step active" id="navStep1">
+      <div class="step-num" id="sn1">1</div>
+      <div class="step-info">
+        <div class="step-label">Cliente</div>
+        <div class="step-sub" id="ss1">Datos del contribuyente</div>
+      </div>
+    </div>
+    <div class="step" id="navStep2">
+      <div class="step-num" id="sn2">2</div>
+      <div class="step-info">
+        <div class="step-label">Facturas</div>
+        <div class="step-sub" id="ss2">Sube los archivos del mes</div>
+      </div>
+    </div>
+    <div class="step" id="navStep3">
+      <div class="step-num" id="sn3">3</div>
+      <div class="step-info">
+        <div class="step-label">Resumen</div>
+        <div class="step-sub" id="ss3">Confirmar y descargar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════
+     PASO 1 — DATOS DEL CLIENTE
+════════════════════════════════════════════════ -->
+<div class="screen active" id="screen1">
+  <div class="page-title">¿A quién vamos a <strong>trabajar</strong>?</div>
+  <div class="title-bar"></div>
+  <p class="page-desc">Ingresa los datos del cliente. Si ya tienes un archivo de meses anteriores, súbelo aquí para continuar donde lo dejaste.</p>
+
+  <!-- Excel anterior (acumulación) -->
+  <div class="excel-zone" id="excelZone">
+    <span class="excel-icon">📂</span>
+    <div class="excel-label">¿Tienes el archivo de meses anteriores?</div>
+    <div class="excel-hint">Si ya trabajaste enero, febrero, etc. — sube ese Excel aquí.<br>Si es la primera vez del año, deja esto vacío.</div>
+    <div class="excel-loaded-info" id="excelInfo"></div>
+  </div>
+  <input type="file" id="fiExcel" accept=".xlsx" style="display:none">
+
+  <div class="client-card">
+    <div class="card-title">Datos del contribuyente</div>
+    <div class="card-sub">Se detectan automáticamente al subir facturas, pero puedes llenarlos ahora.</div>
+    <div class="field-grid">
+      <div class="field">
+        <label>RFC</label>
+        <input type="text" id="rfc" placeholder="Se detecta del XML" style="text-transform:uppercase" maxlength="13">
+      </div>
+      <div class="field">
+        <label>Nombre o Razón Social</label>
+        <input type="text" id="nombre" placeholder="Se detecta del XML">
+      </div>
+    </div>
+    <div class="field-grid-3">
+      <div class="field">
+        <label>Año fiscal</label>
+        <select id="ejercicio">
+          <option value="2026">2026</option>
+          <option value="2025" selected>2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tipo de contribuyente</label>
+        <select id="tipoContrib">
+          <option value="PF">Persona Física</option>
+          <option value="PM">Persona Moral</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Zona</label>
+        <select id="frontera">
+          <option value="no">IVA normal (16%)</option>
+          <option value="si">Frontera Norte (8%)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-navy" id="btnStep1">Siguiente — Subir facturas &rarr;</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PASO 2 — FACTURAS DEL MES
+════════════════════════════════════════════════ -->
+<div class="screen" id="screen2">
+  <div class="page-title">Facturas del <strong id="mesActualLabel">mes</strong></div>
+  <div class="title-bar"></div>
+  <p class="page-desc">Sube las facturas que el cliente emitió y recibió en este mes. Pueden ser archivos XML sueltos o un ZIP.</p>
+
+  <!-- Meses ya existentes -->
+  <div class="months-summary" id="monthsSummary" style="display:none">
+    <div class="ms-title">Meses en el archivo</div>
+    <div class="months-grid" id="monthsGrid"></div>
+  </div>
+
+  <!-- Banner de conflicto -->
+  <div class="conflict-banner" id="conflictBanner">
+    <span class="cb-icon">⚠️</span>
+    <div class="cb-body">
+      <strong id="conflictTitle">Mes ya registrado</strong>
+      <span id="conflictMsg">Este mes ya tiene información en el archivo. ¿Qué deseas hacer?</span>
+      <div class="conflict-btns">
+        <button class="cbtn cbtn-replace" id="btnReplace">Reemplazar con los nuevos XMLs</button>
+        <button class="cbtn cbtn-cancel" id="btnKeep">Conservar lo que ya estaba</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drop-grid">
+    <div class="drop" id="dropE">
+      <span class="drop-icon">📤</span>
+      <div class="drop-label">Facturas que emitió</div>
+      <div class="drop-hint">Lo que el cliente <strong>cobró</strong><br>ZIP o XMLs</div>
+      <div class="drop-count" id="cntE">— sin archivos —</div>
+    </div>
+    <div class="drop" id="dropR">
+      <span class="drop-icon">📥</span>
+      <div class="drop-label">Facturas que recibió</div>
+      <div class="drop-hint">Lo que el cliente <strong>pagó</strong><br>ZIP o XMLs</div>
+      <div class="drop-count" id="cntR">— sin archivos —</div>
+    </div>
+  </div>
+  <input type="file" id="fiE" accept=".zip,.xml" multiple style="display:none">
+  <input type="file" id="fiR" accept=".zip,.xml" multiple style="display:none">
+
+  <div class="prog-wrap" id="progWrap">
+    <div class="prog-label" id="progLabel">Analizando archivos...</div>
+    <div class="prog"><div class="prog-fill" id="pfEl"></div></div>
+  </div>
+  <div class="log" id="logEl"></div>
+
+  <div class="btn-row two">
+    <button class="btn btn-ghost" id="btnBack2">&larr; Regresar</button>
+    <button class="btn btn-navy" id="btnStep2" disabled>Ver resumen &rarr;</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PASO 3 — RESUMEN Y DESCARGA
+════════════════════════════════════════════════ -->
+<div class="screen" id="screen3">
+  <div class="page-title">Todo listo para <strong>descargar</strong></div>
+  <div class="title-bar"></div>
+
+  <!-- Alerta límite -->
+  <div class="alert-box warn" id="alertLimite" style="display:none">
+    <span class="ab-icon">⚠️</span>
+    <span id="alertLimiteMsg"></span>
+  </div>
+  <div class="alert-box ok" id="alertOk" style="display:none">
+    <span class="ab-icon">✅</span>
+    <span id="alertOkMsg"></span>
+  </div>
+
+  <!-- Resumen del cliente -->
+  <div class="summary-card">
+    <div class="sc-header">
+      <span class="sc-header-icon">👤</span>
+      <span class="sc-header-title">Datos del contribuyente</span>
+    </div>
+    <div class="sc-body">
+      <div class="sc-row"><span class="sc-lbl">RFC</span><span class="sc-val" id="srRFC">—</span></div>
+      <div class="sc-row"><span class="sc-lbl">Nombre</span><span class="sc-val" id="srNombre">—</span></div>
+      <div class="sc-row"><span class="sc-lbl">Tipo</span><span class="sc-val purple" id="srTipo">—</span></div>
+      <div class="sc-row"><span class="sc-lbl">Año fiscal</span><span class="sc-val" id="srAno">—</span></div>
+      <div class="sc-row"><span class="sc-lbl">Zona IVA</span><span class="sc-val" id="srZona">—</span></div>
+    </div>
+  </div>
+
+  <!-- Facturas del mes -->
+  <div class="summary-card">
+    <div class="sc-header">
+      <span class="sc-header-icon">📄</span>
+      <span class="sc-header-title" id="srMesTitle">Facturas procesadas</span>
+    </div>
+    <div class="sc-body">
+      <div class="sc-row"><span class="sc-lbl">Emitidas vigentes</span><span class="sc-val ok" id="srEmit">0</span></div>
+      <div class="sc-row"><span class="sc-lbl">Recibidas vigentes</span><span class="sc-val ok" id="srRec">0</span></div>
+      <div class="sc-row"><span class="sc-lbl">Complementos de pago</span><span class="sc-val" id="srPagos">0</span></div>
+      <div class="sc-row"><span class="sc-lbl">Canceladas (excluidas)</span><span class="sc-val warn" id="srCancel">0</span></div>
+      <div class="sc-row"><span class="sc-lbl">Meses en el archivo</span><span class="sc-val purple" id="srMeses">0</span></div>
+    </div>
+  </div>
+
+  <!-- ISR estimado -->
+  <div class="summary-card">
+    <div class="sc-header">
+      <span class="sc-header-icon">🧮</span>
+      <span class="sc-header-title">Estimación RESICO — acumulado al mes</span>
+    </div>
+    <div class="sc-body">
+      <div class="isr-grid">
+        <div class="isr-chip">
+          <div class="isr-chip-lbl">Ingresos acumulados</div>
+          <div class="isr-chip-val" id="srIngAcum">$0</div>
+        </div>
+        <div class="isr-chip">
+          <div class="isr-chip-lbl">ISR provisional acum.</div>
+          <div class="isr-chip-val" id="srISRAcum">$0</div>
+        </div>
+        <div class="isr-chip">
+          <div class="isr-chip-lbl">IVA neto acum.</div>
+          <div class="isr-chip-val" id="srIVAAcum">$0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hojas que contiene el Excel -->
+  <div class="summary-card">
+    <div class="sc-header">
+      <span class="sc-header-icon">📊</span>
+      <span class="sc-header-title">El archivo Excel incluye</span>
+    </div>
+    <div class="sc-body">
+      <div class="sc-row"><span class="sc-lbl">Cédula detallada por mes</span><span class="sc-val ok" id="srHojasCedula">—</span></div>
+      <div class="sc-row"><span class="sc-lbl">Cálculo ISR</span><span class="sc-val purple" id="srHojaISR">—</span></div>
+      <div class="sc-row"><span class="sc-lbl">Determinación IVA mensual</span><span class="sc-val purple">✓ Hoja IVA</span></div>
+      <div class="sc-row"><span class="sc-lbl">Información de operaciones</span><span class="sc-val purple">✓ Hoja DIOT</span></div>
+      <div class="sc-row"><span class="sc-lbl">Semáforo de cumplimiento</span><span class="sc-val purple">✓ Hoja SEMÁFORO</span></div>
+      <div class="sc-row"><span class="sc-lbl">Resumen anual</span><span class="sc-val purple">✓ Hoja ANUAL</span></div>
+    </div>
+  </div>
+
+  <div class="prog-wrap" id="progWrap3">
+    <div class="prog-label" id="progLabel3">Generando archivo...</div>
+    <div class="prog"><div class="prog-fill" id="pfEl3"></div></div>
+  </div>
+  <div class="log" id="logEl3"></div>
+
+  <div class="btn-row three">
+    <button class="btn btn-green" id="btnGenerar">
+      <span class="btn-progress"></span>
+      <span id="btnGenerarLabel">▶ Generar y descargar Excel</span>
+    </button>
+    <button class="btn btn-green2" id="btnDescargar" disabled>↓ Descargar</button>
+    <button class="btn btn-ghost" id="btnBack3">&larr; Regresar</button>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <span><span class="footer-brand">Barajas &amp; Quiñonez</span> · Servicios Contables · Mexicali, B.C.</span>
+  <span id="fst">— EN ESPERA —</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script>
+'use strict';
+
+// ── CONSTANTES ───────────────────────────────────────────────────────────────
+const MESES      = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const MESES_FULL = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+const MESES_LIMITE = ['17 de Febrero','17 de Marzo','17 de Abril','17 de Mayo','17 de Junio','17 de Julio','17 de Agosto','17 de Septiembre','17 de Octubre','17 de Noviembre','17 de Diciembre','17 de Enero'];
+const IMP_NOMBRE = {'001':'ISR','002':'IVA','003':'IEPS'};
+
+// TABLA ISR PF MENSUAL Art.113-E LISR 2025
+const TABLA_ISR_PF_M = [
+  [0,       25000,    0.01  ],
+  [25000,   50000,    0.011 ],
+  [50000,   83333.33, 0.013 ],
+  [83333.33,208333.33,0.015 ],
+  [208333.33,416666.67,0.02 ],
+  [416666.67,3500000, 0.025 ],
+];
+// TABLA ISR PF ANUAL Art.113-F LISR 2025
+const TABLA_ISR_PF_A = [
+  [0,       300000,   0.01  ],
+  [300000,  600000,   0.011 ],
+  [600000,  1000000,  0.015 ],
+  [1000000, 2500000,  0.02  ],
+  [2500000, 3500000,  0.025 ],
+];
+function tasaISR_PF_M(ing){ for(const[a,b,t] of TABLA_ISR_PF_M) if(ing>=a&&ing<b) return t; return 0.025; }
+function tasaISR_PF_A(ing){ for(const[a,b,t] of TABLA_ISR_PF_A) if(ing>=a&&ing<b) return t; return 0.025; }
+
+// ── COLORES ───────────────────────────────────────────────────────────────────
+const C={hdrBg:'002060',hdrFg:'FFFFFF',titleFg:'002060',cellBg:'FFFFFF',cellFg:'000000',totalBg:'BDD7EE',totalFg:'000000',cancelBg:'FF0000',cancelFg:'FFFFFF',payBg:'1F3864',payFg:'FFFFFF',payRowBg:'DCE6F1',payRowFg:'000000',rHdrBg:'3B0764',rHdrFg:'FFFFFF',rTitleBg:'4C1D95',rTitleFg:'FFFFFF',rAltBg:'EDE9FE',rAltFg:'4C1D95',rTotBg:'C4B5FD',rTotFg:'1E0553',rOkBg:'D1FAE5',rOkFg:'065F46',rWarnBg:'FEF3C7',rWarnFg:'92400E',rParamBg:'F5F3FF',rParamHdr:'7C3AED'};
+const FONT='Bahnschrift SemiBold';
+
+// ── ESTADO GLOBAL ─────────────────────────────────────────────────────────────
+let emitidas=[], recibidas=[], xlsxBlob=null;
+let existingMonths={}; // {mesIdx: {parsedE, parsedR, parsedPagosE, parsedPagosR}}
+let excelPrevioWb=null; // workbook previo leído
+let conflictMes=-1;
+let currentStep=1;
+
+// ── HELPERS UI ────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt = n => (n||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2  = n => Math.round((n||0)*100)/100;
+const argb= h => 'FF'+h.replace('#','');
+
+function log(msg,type='info',logId='logEl'){
+  const el=$(logId); el.classList.add('show');
+  const d=document.createElement('div'); d.className='ll '+type;
+  const t=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  d.textContent=`[${t}] ${msg}`; el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+function setP(v,label,pfId='pfEl',wrapId='progWrap',lblId='progLabel'){
+  $(wrapId).classList.add('show'); $(pfId).style.width=v+'%'; if(label) $(lblId).textContent=label;
+}
+
+// ── WIZARD NAVIGATION ─────────────────────────────────────────────────────────
+function goStep(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.step').forEach((s,i)=>{
+    s.classList.remove('active','done');
+    if(i+1<n) s.classList.add('done');
+    else if(i+1===n) s.classList.add('active');
+  });
+  $('screen'+n).classList.add('active');
+  currentStep=n;
+  window.scrollTo(0,0);
+}
+
+// ── PASO 1: EXCEL ANTERIOR ────────────────────────────────────────────────────
+$('excelZone').addEventListener('click',()=>$('fiExcel').click());
+$('excelZone').addEventListener('dragover',e=>{e.preventDefault();$('excelZone').style.borderColor='var(--navy)'});
+$('excelZone').addEventListener('dragleave',()=>$('excelZone').style.borderColor='');
+$('excelZone').addEventListener('drop',async e=>{e.preventDefault();await loadExcelPrevio(e.dataTransfer.files[0]);});
+$('fiExcel').addEventListener('change',async e=>{if(e.target.files[0]) await loadExcelPrevio(e.target.files[0]);});
+
+async function loadExcelPrevio(file){
+  if(!file||!file.name.endsWith('.xlsx')) return;
+  try{
+    const buf=await file.arrayBuffer();
+    const wb=new ExcelJS.Workbook();
+    await wb.xlsx.load(buf);
+    excelPrevioWb=wb;
+    // Detectar qué meses ya existen (hojas con nombre ENE,FEB,etc.)
+    existingMonths={};
+    wb.worksheets.forEach(ws=>{
+      const idx=MESES.indexOf(ws.name);
+      if(idx>=0) existingMonths[idx]=true;
+    });
+    // Autodetectar RFC/Nombre desde hoja PORTADA si existe
+    const portada=wb.getWorksheet('PORTADA');
+    if(portada){
+      const rfcCell=portada.getCell('B9'); if(rfcCell.value&&!$('rfc').value) $('rfc').value=String(rfcCell.value);
+      const nomCell=portada.getCell('B8'); if(nomCell.value&&!$('nombre').value) $('nombre').value=String(nomCell.value);
+    }
+    const mesesStr=Object.keys(existingMonths).map(i=>MESES[i]).join(', ');
+    $('excelInfo').textContent=`✓ Meses existentes: ${mesesStr||'ninguno'}`;
+    $('excelZone').classList.add('loaded');
+    log(`Excel cargado: ${Object.keys(existingMonths).length} mes(es) existentes (${mesesStr})`,'ok');
+  }catch(e){ log(`Error al leer Excel: ${e.message}`,'err'); }
+}
+
+$('btnStep1').addEventListener('click',()=>{
+  const rfc=$('rfc').value.trim();
+  const nombre=$('nombre').value.trim();
+  if(!rfc&&!nombre){
+    // Permitir continuar aunque estén vacíos — se autodetectan de XMLs
+  }
+  // Actualizar nav label
+  $('ss1').textContent=rfc||'Datos del contribuyente';
+  renderMonthsSummary();
+  goStep(2);
+});
+$('btnBack2').addEventListener('click',()=>goStep(1));
+$('btnBack3').addEventListener('click',()=>goStep(2));
+
+// ── MESES GRID ────────────────────────────────────────────────────────────────
+function renderMonthsSummary(){
+  const grid=$('monthsGrid');
+  grid.innerHTML='';
+  const hay=Object.keys(existingMonths).length>0;
+  $('monthsSummary').style.display=hay?'block':'none';
+  for(let i=0;i<12;i++){
+    const chip=document.createElement('div');
+    if(existingMonths[i]===true||existingMonths[i]==='existing'){
+      chip.className='month-chip existing'; chip.textContent='✓ '+MESES[i];
+    } else if(existingMonths[i]==='new'){
+      chip.className='month-chip new'; chip.textContent='+ '+MESES[i];
+    } else {
+      chip.className='month-chip empty'; chip.textContent=MESES[i];
+    }
+    grid.appendChild(chip);
+  }
+}
+
+// ── PASO 2: DROP ZONES ────────────────────────────────────────────────────────
+function setupDrop(dropId,fiId,store,cntId){
+  const drop=$(dropId), fi=$(fiId);
+  drop.addEventListener('click',()=>fi.click());
+  drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+  drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+  drop.addEventListener('drop',async e=>{e.preventDefault();drop.classList.remove('over');await loadXMLs(e.dataTransfer.files,store,cntId,drop);checkStep2Ready();});
+  fi.addEventListener('change',async e=>{await loadXMLs(e.target.files,store,cntId,drop);checkStep2Ready();});
+}
+setupDrop('dropE','fiE',emitidas,'cntE');
+setupDrop('dropR','fiR',recibidas,'cntR');
+
+async function loadXMLs(files,store,cntId,dropEl){
+  store.length=0;
+  for(const f of files){
+    if(f.name.toLowerCase().endsWith('.zip')){
+      const zip=await JSZip.loadAsync(f);
+      for(const[name,entry] of Object.entries(zip.files)){
+        if(name.toLowerCase().endsWith('.xml')&&!entry.dir)
+          store.push({name,content:await entry.async('string')});
+      }
+    } else if(f.name.toLowerCase().endsWith('.xml')){
+      store.push({name:f.name,content:await f.text()});
+    }
+  }
+  $(cntId).textContent=store.length>0?`✓ ${store.length} archivo(s) cargado(s)`:'— sin archivos —';
+  dropEl.classList.toggle('loaded',store.length>0);
+  // Autodetectar RFC/nombre de emitidas
+  if(store===emitidas) autodetectar();
+  // Detectar mes de los XMLs y verificar conflicto
+  detectarMesYConflicto();
+}
+
+function autodetectar(){
+  for(const f of emitidas){
+    try{
+      const doc=new DOMParser().parseFromString(f.content,'application/xml');
+      for(const el of doc.getElementsByTagName('*')){
+        if(el.localName==='Emisor'){
+          const r=el.getAttribute('Rfc'),n=el.getAttribute('Nombre');
+          if(r&&!$('rfc').value){$('rfc').value=r.toUpperCase();$('rfc').classList.add('auto');}
+          if(n&&!$('nombre').value){$('nombre').value=n;$('nombre').classList.add('auto');}
+          return;
+        }
+      }
+    }catch(e){}
+  }
+}
+
+function detectarMesYConflicto(){
+  const all=[...emitidas,...recibidas];
+  const mesesDetectados=new Set();
+  for(const f of all){
+    try{
+      const doc=new DOMParser().parseFromString(f.content,'application/xml');
+      const comp=doc.getElementsByTagName('*');
+      for(const el of comp){
+        if(el.localName==='Comprobante'){
+          const fecha=el.getAttribute('Fecha');
+          if(fecha) mesesDetectados.add(parseInt(fecha.substring(5,7))-1);
+          break;
+        }
+      }
+    }catch(e){}
+  }
+  // Actualizar chip "new"
+  Object.keys(existingMonths).forEach(k=>{if(existingMonths[k]==='new') delete existingMonths[k];});
+  mesesDetectados.forEach(m=>{if(!existingMonths[m]) existingMonths[m]='new';});
+  renderMonthsSummary();
+  // Verificar conflicto
+  let confMes=-1;
+  for(const m of mesesDetectados){ if(existingMonths[m]===true||existingMonths[m]==='existing'){confMes=m;break;} }
+  if(confMes>=0){
+    conflictMes=confMes;
+    $('conflictTitle').textContent=`${MESES_FULL[confMes]} ya está registrado`;
+    $('conflictMsg').textContent=`Ya existe información de ${MESES_FULL[confMes]} en el archivo. ¿Qué deseas hacer?`;
+    $('conflictBanner').classList.add('show');
+  } else {
+    conflictMes=-1;
+    $('conflictBanner').classList.remove('show');
+  }
+}
+
+$('btnReplace').addEventListener('click',()=>{
+  if(conflictMes>=0) existingMonths[conflictMes]='new';
+  $('conflictBanner').classList.remove('show');
+  conflictMes=-1;
+  renderMonthsSummary();
+  checkStep2Ready();
+});
+$('btnKeep').addEventListener('click',()=>{
+  // Vaciar XMLs del mes en conflicto
+  const filtrarMes=(store)=>{
+    const filtrado=store.filter(f=>{
+      try{
+        const doc=new DOMParser().parseFromString(f.content,'application/xml');
+        for(const el of doc.getElementsByTagName('*')){
+          if(el.localName==='Comprobante'){
+            const fecha=el.getAttribute('Fecha');
+            if(fecha&&parseInt(fecha.substring(5,7))-1===conflictMes) return false;
+          }
+        }
+      }catch(e){}
+      return true;
+    });
+    store.length=0; filtrado.forEach(f=>store.push(f));
+  };
+  filtrarMes(emitidas); filtrarMes(recibidas);
+  $('cntE').textContent=emitidas.length>0?`✓ ${emitidas.length} archivo(s)`:'— sin archivos —';
+  $('cntR').textContent=recibidas.length>0?`✓ ${recibidas.length} archivo(s)`:'— sin archivos —';
+  $('conflictBanner').classList.remove('show');
+  conflictMes=-1;
+  checkStep2Ready();
+});
+
+function checkStep2Ready(){
+  const tiene=emitidas.length>0||recibidas.length>0;
+  const sinConflicto=conflictMes<0;
+  $('btnStep2').disabled=!(tiene&&sinConflicto);
+}
+
+$('btnStep2').addEventListener('click',()=>{
+  prepararResumen();
+  goStep(3);
+});
+
+// ── PREPARAR RESUMEN (paso 3) ─────────────────────────────────────────────────
+function prepararResumen(){
+  const rfc=$('rfc').value.trim().toUpperCase()||'—';
+  const nombre=$('nombre').value.trim()||'—';
+  const tipoPF=$('tipoContrib').value==='PF';
+  const frontera=$('frontera').value==='si';
+  const ejercicio=$('ejercicio').value;
+
+  $('srRFC').textContent=rfc;
+  $('srNombre').textContent=nombre;
+  $('srTipo').textContent=tipoPF?'Persona Física (RESICO PF)':'Persona Moral (RESICO PM)';
+  $('srAno').textContent=ejercicio;
+  $('srZona').textContent=frontera?'Frontera Norte (IVA 8%)':'General (IVA 16%)';
+
+  // Parsear XMLs nuevos
+  const parsedE=[],parsedR=[],parsedPE=[],parsedPR=[];
+  let canceladas=0;
+  emitidas.forEach(f=>{const d=parseCFDI(f.content);if(!d||d.tipo==='N')return;if(d.esPago)parsedPE.push(d);else{if(!d.esVigente)canceladas++;parsedE.push(d);}});
+  recibidas.forEach(f=>{const d=parseCFDI(f.content);if(!d||d.tipo==='N')return;if(d.esPago)parsedPR.push(d);else{if(!d.esVigente)canceladas++;d.conceptoLocal=clasificarConcepto(d.conceptos,d.nombreEmisor);parsedR.push(d);}});
+
+  // Meses de los nuevos XMLs
+  const mesesNuevos=new Set([...parsedE,...parsedR,...parsedPE,...parsedPR].map(d=>d.mes).filter(m=>m>=0&&m<12));
+  const totalMeses=(new Set([...Object.keys(existingMonths).map(Number),...mesesNuevos])).size;
+
+  $('srEmit').textContent=parsedE.filter(d=>d.esVigente).length;
+  $('srRec').textContent=parsedR.filter(d=>d.esVigente).length;
+  $('srPagos').textContent=parsedPE.length+parsedPR.length;
+  $('srCancel').textContent=canceladas;
+  $('srMeses').textContent=totalMeses;
+  $('srMesTitle').textContent=`Facturas procesadas — ${[...mesesNuevos].map(m=>MESES_FULL[m]).join(', ')||'sin mes detectado'}`;
+  $('srHojasCedula').textContent=totalMeses+' hoja(s)';
+  $('srHojaISR').textContent=tipoPF?'✓ Hoja ISR_PF':'✓ Hoja ISR_PM';
+
+  // Calcular ISR/IVA acumulado (incluyendo meses existentes del Excel previo)
+  const resumenAcum=calcularResumenAcum(parsedE,parsedR,mesesNuevos);
+  const ingAcum=resumenAcum.reduce((a,m)=>a+m.ingresos,0);
+  let isrAcum=0;
+  if(tipoPF){let acI=0;resumenAcum.forEach(m=>{if(m.ingresos===0)return;acI+=m.ingresos;const t=tasaISR_PF_M(acI);isrAcum+=Math.max(0,r2(m.ingresos*t-m.retISR));});}
+  else{let acI=0,acD=0,acP=0;resumenAcum.forEach(m=>{if(m.ingresos===0&&m.deducciones===0)return;acI+=m.ingresos;acD+=m.deducciones;const base=Math.max(0,acI-acD);const est=r2(base*0.30);const p=Math.max(0,r2(est-acP));acP+=p;isrAcum+=p;});}
+  const ivaAcum=resumenAcum.reduce((a,m)=>a+r2(m.iva16Cob+m.iva8Cob-m.ivaAcredRec-m.retIVA),0);
+
+  $('srIngAcum').textContent='$'+fmt(ingAcum);
+  $('srISRAcum').textContent='$'+fmt(isrAcum);
+  $('srIVAAcum').textContent='$'+fmt(ivaAcum);
+
+  const limite=tipoPF?3500000:35000000;
+  if(ingAcum>limite){
+    $('alertLimite').style.display='flex';
+    $('alertLimiteMsg').textContent=`⚠ Los ingresos acumulados ($${fmt(ingAcum)}) superan el límite RESICO ${tipoPF?'PF':'PM'} ($${fmt(limite)}). Se recomienda revisar con el SAT.`;
+    $('alertOk').style.display='none';
+  } else {
+    $('alertOk').style.display='flex';
+    $('alertOkMsg').textContent=`Ingresos acumulados ($${fmt(ingAcum)}) dentro del límite RESICO ${tipoPF?'PF':'PM'} ($${fmt(limite)}).`;
+    $('alertLimite').style.display='none';
+  }
+
+  // Guardar para generación
+  window._pendingData={parsedE,parsedR,parsedPE,parsedPR,mesesNuevos,resumenAcum,tipoPF,frontera,ejercicio,rfc,nombre};
+}
+
+function calcularResumenAcum(parsedE,parsedR,mesesNuevos){
+  // Construir resumen de 12 meses
+  const res=Array.from({length:12},()=>({ingresos:0,iva16Cob:0,iva8Cob:0,ivaAcredRec:0,retISR:0,retIVA:0,deducciones:0}));
+
+  // Datos de meses existentes en Excel previo
+  if(excelPrevioWb){
+    for(let mi=0;mi<12;mi++){
+      if(!existingMonths[mi]||existingMonths[mi]==='new') continue; // nuevo: se sobreescribirá
+      // Leer de hoja CAPTURA_MENSUAL del Excel previo
+      const cap=excelPrevioWb.getWorksheet('CAPTURA_MENSUAL');
+      if(cap){
+        const row=cap.getRow(mi+5); // filas 5-16 = Enero-Dic
+        res[mi].ingresos   =parseFloat(row.getCell(2).value)||0;
+        res[mi].iva16Cob   =parseFloat(row.getCell(3).value)||0;
+        res[mi].ivaAcredRec=parseFloat(row.getCell(4).value)||0;
+        res[mi].retISR     =parseFloat(row.getCell(5).value)||0;
+        res[mi].retIVA     =parseFloat(row.getCell(6).value)||0;
+        res[mi].deducciones=parseFloat(row.getCell(7).value)||0;
+      }
+    }
+  }
+
+  // Datos de XMLs nuevos (sobreescriben si el mes fue marcado como 'new')
+  parsedE.filter(d=>d.esVigente&&!d.esPago&&mesesNuevos.has(d.mes)).forEach(d=>{
+    if(d.mes<0||d.mes>11)return;
+    res[d.mes].ingresos   +=d.subtotal||0;
+    res[d.mes].iva16Cob   +=(d.impuestos&&d.impuestos['T_002_0.160000'])||0;
+    res[d.mes].iva8Cob    +=(d.impuestos&&d.impuestos['T_002_0.080000'])||0;
+    res[d.mes].retISR     +=(d.impuestos&&d.impuestos['R_001'])||0;
+    res[d.mes].retIVA     +=(d.impuestos&&d.impuestos['R_002'])||0;
+  });
+  parsedR.filter(d=>d.esVigente&&!d.esPago&&mesesNuevos.has(d.mes)).forEach(d=>{
+    if(d.mes<0||d.mes>11)return;
+    res[d.mes].ivaAcredRec+=(d.impuestos&&d.impuestos['T_002_0.160000'])||0;
+    res[d.mes].ivaAcredRec+=(d.impuestos&&d.impuestos['T_002_0.080000'])||0;
+    res[d.mes].deducciones+=d.total||0;
+  });
+  return res;
+}
+
+// ── GENERAR EXCEL ─────────────────────────────────────────────────────────────
+$('btnGenerar').addEventListener('click',async()=>{
+  $('btnGenerar').disabled=true;
+  $('btnGenerar').classList.add('loading');
+  $('btnGenerarLabel').textContent='⏳ Generando...';
+  $('logEl3').innerHTML=''; $('logEl3').classList.remove('show');
+
+  const{parsedE,parsedR,parsedPE,parsedPR,mesesNuevos,resumenAcum,tipoPF,frontera,ejercicio,rfc,nombre}=window._pendingData;
+
+  const wb=new ExcelJS.Workbook();
+  wb.creator='NODUS FLOW · RESICO v2';
+  wb.created=new Date();
+
+  setP(5,'Construyendo hoja PORTADA...','pfEl3','progWrap3','progLabel3');
+  buildSheetPortada(wb,rfc,nombre,tipoPF,frontera,ejercicio);
+  log('✓ PORTADA','ok','logEl3');
+
+  setP(10,'Construyendo CAPTURA_MENSUAL...','pfEl3','progWrap3','progLabel3');
+  buildSheetCaptura(wb,resumenAcum,ejercicio,rfc,nombre,tipoPF);
+  log('✓ CAPTURA_MENSUAL','ok','logEl3');
+
+  // Construir hojas de cédula mes a mes
+  // Incluir meses del Excel previo (copiar hojas) + meses nuevos
+  const todosLosMeses=new Set([...Object.keys(existingMonths).map(Number),...mesesNuevos]);
+  const mesesOrden=[...todosLosMeses].filter(m=>m>=0&&m<12).sort((a,b)=>a-b);
+
+  let idx=0;
+  for(const mi of mesesOrden){
+    setP(10+Math.round(idx/mesesOrden.length*40),`Cédula ${MESES[mi]}...`,'pfEl3','progWrap3','progLabel3');
+    let meE,meR,mePE,mePR;
+    if(mesesNuevos.has(mi)){
+      meE=parsedE.filter(d=>d.mes===mi).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+      meR=parsedR.filter(d=>d.mes===mi).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+      mePE=parsedPE.filter(d=>d.mes===mi);
+      mePR=parsedPR.filter(d=>d.mes===mi);
+    } else if(excelPrevioWb){
+      // Copiar hoja existente del Excel previo
+      const wsOrig=excelPrevioWb.getWorksheet(MESES[mi]);
+      if(wsOrig){
+        const wsNew=wb.addWorksheet(MESES[mi]);
+        copyWorksheet(wsOrig,wsNew);
+        log(`✓ ${MESES[mi]} (copiado del archivo anterior)`,'ok','logEl3');
+        idx++;continue;
+      }
+      meE=[];meR=[];mePE=[];mePR=[];
+    } else { meE=[];meR=[];mePE=[];mePR=[]; }
+    buildSheet(wb,mi,meE,meR,mePE,mePR,rfc,nombre,ejercicio);
+    log(`✓ ${MESES[mi]} — E:${meE.length} R:${meR.length}`,'ok','logEl3');
+    idx++;
+  }
+
+  setP(55,'Hoja ISR...','pfEl3','progWrap3','progLabel3');
+  if(tipoPF) buildSheetISR_PF(wb,resumenAcum,ejercicio,rfc,nombre);
+  else buildSheetISR_PM(wb,resumenAcum,ejercicio,rfc,nombre);
+  log(`✓ ${tipoPF?'ISR_PF':'ISR_PM'}`,'res','logEl3');
+
+  setP(68,'Hoja IVA...','pfEl3','progWrap3','progLabel3');
+  buildSheetIVA(wb,resumenAcum,ejercicio,rfc,nombre,frontera);
+  log('✓ IVA','res','logEl3');
+
+  setP(78,'Hoja DIOT...','pfEl3','progWrap3','progLabel3');
+  buildSheetDIOT(wb,resumenAcum,ejercicio,rfc,nombre);
+  log('✓ DIOT','res','logEl3');
+
+  setP(87,'Hoja SEMÁFORO...','pfEl3','progWrap3','progLabel3');
+  buildSheetSemaforo(wb,resumenAcum,ejercicio,rfc,nombre,tipoPF);
+  log('✓ SEMÁFORO','res','logEl3');
+
+  setP(94,'Hoja ANUAL...','pfEl3','progWrap3','progLabel3');
+  buildSheetAnual(wb,resumenAcum,ejercicio,rfc,nombre,tipoPF);
+  log('✓ ANUAL','res','logEl3');
+
+  setP(99,'Finalizando...','pfEl3','progWrap3','progLabel3');
+  const buf=await wb.xlsx.writeBuffer();
+  xlsxBlob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  setP(100,'Listo ✓','pfEl3','progWrap3','progLabel3');
+
+  $('btnGenerar').classList.remove('loading');
+  $('btnGenerarLabel').textContent='✓ Generado';
+  $('btnDescargar').disabled=false;
+  $('fst').textContent=`LISTO · ${mesesOrden.length} mes(es)`;
+  log(`Archivo listo — ${mesesOrden.length} mes(es) + ISR + IVA + DIOT + SEMÁFORO + ANUAL`,'ok','logEl3');
+});
+
+$('btnDescargar').addEventListener('click',()=>{
+  if(!xlsxBlob)return;
+  const rfc=$('rfc').value.trim().toUpperCase()||'CLIENTE';
+  const nom=($('nombre').value.trim()||'CLIENTE').replace(/\s+/g,'_').substring(0,20);
+  const ej=$('ejercicio').value;
+  const t=$('tipoContrib').value;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(xlsxBlob);
+  a.download=`RESICO_${t}_${rfc}_${nom}_${ej}.xlsx`;
+  a.click(); URL.revokeObjectURL(a.href);
+  log(`↓ Descargado: RESICO_${t}_${rfc}_${nom}_${ej}.xlsx`,'ok','logEl3');
+});
+
+// ── COPIAR HOJA DE WORKBOOK PREVIO ────────────────────────────────────────────
+function copyWorksheet(src,dst){
+  dst.columns=src.columns.map(c=>({width:c.width||12}));
+  src.eachRow({includeEmpty:true},(row,rn)=>{
+    const nr=dst.getRow(rn);
+    nr.height=row.height;
+    row.eachCell({includeEmpty:true},(cell,cn)=>{
+      const nc=nr.getCell(cn);
+      nc.value=cell.value;
+      if(cell.style){try{nc.style=JSON.parse(JSON.stringify(cell.style));}catch(e){}}
+    });
+    nr.commit();
+  });
+}
+
+// ── XML HELPERS ───────────────────────────────────────────────────────────────
+function findEl(doc,name){for(const el of doc.getElementsByTagName('*'))if(el.localName===name)return el;return null;}
+function findEls(doc,name){const r=[];for(const el of doc.getElementsByTagName('*'))if(el.localName===name)r.push(el);return r;}
+function findElsIn(node,name){const r=[];for(const el of node.getElementsByTagName('*'))if(el.localName===name)r.push(el);return r;}
+
+function claveImpuesto(tipo,imp,tasa){return tipo==='T'?`T_${imp}_${parseFloat(tasa||0).toFixed(6)}`:`R_${imp}`;}
+function nombreColumna(clave){if(clave.startsWith('T_')){const[,imp,tasa]=clave.split('_');return `${IMP_NOMBRE[imp]||'Imp'+imp} ${Math.round(parseFloat(tasa)*100)}%`;}return `Ret. ${IMP_NOMBRE[clave.split('_')[1]]||clave.split('_')[1]}`;}
+
+function clasificarConcepto(conceptos,nombreEmisor){
+  const texto=(conceptos.join(' ')+' '+(nombreEmisor||'')).toLowerCase();
+  const reglas=[[/gasoil|gasolin|combustib|pemex|magna|premium|diesel/i,'Gasolina'],[/honorar|servicio.profesion|contad|abogad|consul/i,'Honorarios Prof.'],[/restaur|taqueria|taco|comida|aliment|cenad|cafet|pizza|burger/i,'Alimentos'],[/walmart|soriana|chedraui|costco|bodega.aurrera|heb\b|despensa|abarrote/i,'Despensa'],[/farmacia|medic|hospital|clinica|doctor|salud/i,'Farmacia / Médico'],[/telcel|telmex|at&t|izzi|megacable|internet|telefon|celular/i,'Telefonía / Internet'],[/cfe\b|comision.federal|agua|potable|gas\b|gas.natural/i,'Servicios Básicos'],[/ferreteria|material.construc|block|cemento|varilla|tuberia/i,'Mat. Construcción'],[/papeleria|oficina|impres|tinta|cartucho|folder/i,'Papelería / Oficina'],[/ropa|calzado|zapato|tenis|camisa|pantalon|uniforme/i,'Ropa / Calzado'],[/publicidad|diseño|marketing|imprent|banner|lona/i,'Publicidad'],[/flete|transporte|envio|paqueteria|dhl|fedex|estafeta/i,'Flete / Envío'],[/hotel|hosped|airbnb|motel/i,'Hospedaje'],[/arrendamient|renta\b/i,'Arrendamiento'],[/nomina|sueldo|salario|aguinaldo/i,'Nómina'],[/seguro\b|prima.seguro|poliza/i,'Seguros'],[/maquinaria|equipo\b|herramienta|tractor/i,'Equipo / Maquinaria'],[/computadora|laptop|monitor|impresora|router/i,'Cómputo / Electrónico'],[/llanta|refacci|repuest|aceite.motor|filtro|freno/i,'Refacciones Auto'],[/pintura|quimic|solvente|barniz/i,'Pintura / Químicos'],[/mantenimient|limpieza|aseo/i,'Mantenimiento']];
+  for(const[re,cat] of reglas) if(re.test(texto)) return cat;
+  const p=(conceptos[0]||'').trim().split(/[\s,;\-\/]+/).filter(w=>w.length>3).slice(0,3).join(' ');
+  return p||'Gastos Generales';
+}
+
+function parseCFDI(xmlStr){
+  try{
+    const doc=new DOMParser().parseFromString(xmlStr,'application/xml');
+    const comp=findEl(doc,'Comprobante');if(!comp)return null;
+    const get=a=>comp.getAttribute(a)||'';
+    const emisor=findEl(doc,'Emisor'),receptor=findEl(doc,'Receptor'),timbre=findEl(doc,'TimbreFiscalDigital');
+    const nomina=findEl(doc,'Nomina'),pagosNode=findEl(doc,'Pagos');
+    const conceptos=[];findEls(doc,'Concepto').forEach(c=>{const d=c.getAttribute('Descripcion')||'';if(d)conceptos.push(d);});
+    const impuestos={};let impRaiz=null;
+    for(let i=0;i<comp.childNodes.length;i++){if(comp.childNodes[i].localName==='Impuestos'){impRaiz=comp.childNodes[i];break;}}
+    function acumTras(nodo){for(let i=0;i<nodo.childNodes.length;i++){const sec=nodo.childNodes[i];if(sec.localName==='Traslados'){for(let j=0;j<sec.childNodes.length;j++){const el=sec.childNodes[j];if(el.localName!=='Traslado')continue;const imp=el.getAttribute('Impuesto')||'',tasa=el.getAttribute('TasaOCuota')||'0',imStr=el.getAttribute('Importe');if(!imp||imStr===null||imStr==='')continue;const im=parseFloat(imStr);if(isNaN(im))continue;const k=claveImpuesto('T',imp,tasa);impuestos[k]=(impuestos[k]||0)+im;}}if(sec.localName==='Retenciones'){for(let j=0;j<sec.childNodes.length;j++){const el=sec.childNodes[j];if(el.localName!=='Retencion')continue;const imp=el.getAttribute('Impuesto')||'',imStr=el.getAttribute('Importe');if(!imp||imStr===null||imStr==='')continue;const im=parseFloat(imStr);if(isNaN(im))continue;const k=claveImpuesto('R',imp,'');impuestos[k]=(impuestos[k]||0)+im;}}}}
+    if(impRaiz){const totalDec=parseFloat(impRaiz.getAttribute('TotalImpuestosTrasladados')||'0');acumTras(impRaiz);const totalLeido=Object.entries(impuestos).filter(([k])=>k.startsWith('T_')).reduce((a,[,v])=>a+v,0);if(totalDec>0&&Math.abs(totalDec-totalLeido)>0.02){Object.keys(impuestos).forEach(k=>{if(k.startsWith('T_'))delete impuestos[k];});findEls(doc,'Concepto').forEach(c=>{for(let i=0;i<c.childNodes.length;i++){if(c.childNodes[i].localName==='Impuestos')acumTras(c.childNodes[i]);}});}}else{findEls(doc,'Concepto').forEach(c=>{for(let i=0;i<c.childNodes.length;i++){if(c.childNodes[i].localName==='Impuestos')acumTras(c.childNodes[i]);}});}
+    const subtotal=parseFloat(get('SubTotal'))||0,total=parseFloat(get('Total'))||0,descuento=parseFloat(get('Descuento'))||0;
+    const fecha=get('Fecha'),mes=fecha?parseInt(fecha.substring(5,7))-1:-1;
+    const moneda=get('Moneda')||'MXN',tipoCambio=parseFloat(get('TipoCambio'))||1;
+    const estadoRaw=get('Estado')||'Vigente',esVigente=estadoRaw===''||estadoRaw.toLowerCase()==='vigente';
+    const tipoComp=nomina?'N':(get('TipoDeComprobante')||'I'),esPago=tipoComp==='P';
+    let pagosData=null;
+    if(esPago&&pagosNode)pagosData=parsePagos(doc,pagosNode,timbre,emisor,receptor,get);
+    return{tipo:tipoComp,esPago,esVigente,estadoRaw,mes,folio:get('Folio')||'—',serie:get('Serie'),fecha,moneda,tipoCambio,fechaCert:timbre?(timbre.getAttribute('FechaTimbrado')||''):'',uuid:timbre?(timbre.getAttribute('UUID')||''):'',noCertSAT:timbre?(timbre.getAttribute('NoCertificadoSAT')||''):'',rfcEmisor:emisor?(emisor.getAttribute('Rfc')||''):'',nombreEmisor:emisor?(emisor.getAttribute('Nombre')||''):'',rfcReceptor:receptor?(receptor.getAttribute('Rfc')||''):'',nombreReceptor:receptor?(receptor.getAttribute('Nombre')||''):'',usoCFDI:receptor?(receptor.getAttribute('UsoCFDI')||''):'',metodoPago:get('MetodoPago'),formaPago:get('FormaPago'),subtotal,descuento,total,impuestos,conceptos,pagosData,conceptoLocal:''};
+  }catch(e){return null;}
+}
+
+function parsePagos(doc,pagosNode,timbre,emisor,receptor,getComp){
+  const tNode=findEl(doc,'Totales');const g=(n,a)=>parseFloat((n&&n.getAttribute(a))||0)||0;
+  const totales=tNode?{montoTotalPagos:g(tNode,'MontoTotalPagos'),retIVA:g(tNode,'TotalRetencionesIVA'),retISR:g(tNode,'TotalRetencionesISR'),retIEPS:g(tNode,'TotalRetencionesIEPS'),base16:g(tNode,'TotalTrasladosBaseIVA16'),imp16:g(tNode,'TotalTrasladosImpuestoIVA16'),base8:g(tNode,'TotalTrasladosBaseIVA8'),imp8:g(tNode,'TotalTrasladosImpuestoIVA8'),base0:g(tNode,'TotalTrasladosBaseIVA0'),imp0:g(tNode,'TotalTrasladosImpuestoIVA0'),baseExento:g(tNode,'TotalTrasladosBaseIVAExento')}:{montoTotalPagos:0,retIVA:0,retISR:0,retIEPS:0,base16:0,imp16:0,base8:0,imp8:0,base0:0,imp0:0,baseExento:0};
+  const pagos=[];findEls(doc,'Pago').forEach(p=>{const docsRel=[];findElsIn(p,'DoctoRelacionado').forEach(dr=>{docsRel.push({idDocumento:dr.getAttribute('IdDocumento')||'',folio:dr.getAttribute('Folio')||'',serie:dr.getAttribute('Serie')||'',monedaDR:dr.getAttribute('MonedaDR')||'MXN',equivalenciaDR:parseFloat(dr.getAttribute('EquivalenciaDR')||1),numParcialidad:dr.getAttribute('NumParcialidad')||'',impSaldoAnt:parseFloat(dr.getAttribute('ImpSaldoAnt')||0),impPagado:parseFloat(dr.getAttribute('ImpPagado')||0),impSaldoInsoluto:parseFloat(dr.getAttribute('ImpSaldoInsoluto')||0),objetoImpDR:dr.getAttribute('ObjetoImpDR')||''});});pagos.push({fechaPago:p.getAttribute('FechaPago')||'',formaPago:p.getAttribute('FormaDePagoP')||'',monedaP:p.getAttribute('MonedaP')||'MXN',tipoCambioP:parseFloat(p.getAttribute('TipoCambioP')||1),monto:parseFloat(p.getAttribute('Monto')||0),numOperacion:p.getAttribute('NumOperacion')||'',docsRel});});
+  return{uuid:timbre?(timbre.getAttribute('UUID')||''):'',folio:getComp('Folio')||'—',serie:getComp('Serie'),rfcEmisor:emisor?(emisor.getAttribute('Rfc')||''):'',nombreEmisor:emisor?(emisor.getAttribute('Nombre')||''):'',rfcReceptor:receptor?(receptor.getAttribute('Rfc')||''):'',nombreReceptor:receptor?(receptor.getAttribute('Nombre')||''):'',usoCFDI:receptor?(receptor.getAttribute('UsoCFDI')||''):'',totales,pagos};
+}
+
+// ── ESTILOS EXCEL ─────────────────────────────────────────────────────────────
+function applyHdr(c){c.font={name:FONT,size:8,bold:true,color:{argb:argb(C.hdrFg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(C.hdrBg)}};c.alignment={horizontal:'left',vertical:'middle'};c.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};}
+function applyData(c,cancel){const bg=cancel?C.cancelBg:C.cellBg,fg=cancel?C.cancelFg:C.cellFg;c.font={name:FONT,size:8,bold:true,color:{argb:argb(fg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(bg)}};c.alignment={horizontal:'left',vertical:'middle'};c.border={top:{style:'thin',color:{argb:'FFCCCCCC'}},bottom:{style:'thin',color:{argb:'FFCCCCCC'}},left:{style:'thin',color:{argb:'FFCCCCCC'}},right:{style:'thin',color:{argb:'FFCCCCCC'}}};}
+function applyNum(c,cancel){applyData(c,cancel);c.numFmt='#,##0.00';c.alignment={horizontal:'right',vertical:'middle'};}
+function applyTotal(c){c.font={name:FONT,size:8,bold:true,color:{argb:argb(C.totalFg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(C.totalBg)}};c.numFmt='#,##0.00';c.alignment={horizontal:'right',vertical:'middle'};c.border={top:{style:'medium'},bottom:{style:'medium'},left:{style:'thin'},right:{style:'thin'}};}
+function applyTotalLbl(c){c.font={name:FONT,size:8,bold:true,color:{argb:argb(C.totalFg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(C.totalBg)}};c.alignment={horizontal:'center',vertical:'middle'};c.border={top:{style:'medium'},bottom:{style:'medium'},left:{style:'thin'},right:{style:'thin'}};}
+function applyTitle(c){c.font={name:FONT,size:11,bold:true,color:{argb:argb(C.titleFg)}};c.alignment={horizontal:'left',vertical:'middle'};}
+function applyPayData(c){c.font={name:FONT,size:8,bold:false,color:{argb:argb(C.payRowFg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(C.payRowBg)}};c.alignment={horizontal:'left',vertical:'middle'};c.border={top:{style:'thin',color:{argb:'FFCCCCCC'}},bottom:{style:'thin',color:{argb:'FFCCCCCC'}},left:{style:'thin',color:{argb:'FFCCCCCC'}},right:{style:'thin',color:{argb:'FFCCCCCC'}}};}
+function applyPayNum(c){applyPayData(c);c.numFmt='#,##0.00';c.alignment={horizontal:'right',vertical:'middle'};}
+function setV(c,v,fn,cancel){if(v===null||v===undefined||v===''){c.value='';fn(c,cancel);return;}c.value=v;fn(c,cancel);}
+// RESICO styles
+function rHdr(c,txt){c.font={name:FONT,size:8,bold:true,color:{argb:argb(C.rHdrFg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(C.rHdrBg)}};c.alignment={horizontal:'center',vertical:'middle'};c.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};if(txt!==undefined)c.value=txt;}
+function rTitle(c,txt){c.font={name:FONT,size:11,bold:true,color:{argb:argb(C.rTitleFg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(C.rTitleBg)}};c.alignment={horizontal:'left',vertical:'middle'};if(txt!==undefined)c.value=txt;}
+function rSub(c,txt){c.font={name:FONT,size:9,bold:true,color:{argb:argb(C.rAltFg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(C.rAltBg)}};c.alignment={horizontal:'left',vertical:'middle'};if(txt!==undefined)c.value=txt;}
+function rData(c,v,num){c.font={name:FONT,size:8,bold:false,color:{argb:'FF111111'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFFFF'}};c.alignment={horizontal:num?'right':'left',vertical:'middle'};c.border={top:{style:'thin',color:{argb:'FFDDDDDD'}},bottom:{style:'thin',color:{argb:'FFDDDDDD'}},left:{style:'thin',color:{argb:'FFDDDDDD'}},right:{style:'thin',color:{argb:'FFDDDDDD'}}};if(num){c.numFmt='#,##0.00';c.value=r2(v);}else c.value=v;}
+function rTot(c,v,num){c.font={name:FONT,size:9,bold:true,color:{argb:argb(C.rTotFg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(C.rTotBg)}};c.alignment={horizontal:num?'right':'left',vertical:'middle'};c.border={top:{style:'medium'},bottom:{style:'medium'},left:{style:'thin'},right:{style:'thin'}};if(num){c.numFmt='#,##0.00';c.value=r2(v);}else c.value=v;}
+function rSem(c,v){const ok=v<=0;c.font={name:FONT,size:8,bold:true,color:{argb:ok?argb(C.rOkFg):argb(C.rWarnFg)}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:ok?argb(C.rOkBg):argb(C.rWarnBg)}};c.alignment={horizontal:'center',vertical:'middle'};c.numFmt='#,##0.00';c.value=r2(v);}
+
+// ── BUILDSHEET PORTADA ────────────────────────────────────────────────────────
+function buildSheetPortada(wb,rfc,nombre,tipoPF,frontera,ejercicio){
+  const ws=wb.addWorksheet('PORTADA');
+  ws.columns=[{key:'a',width:30},{key:'b',width:40}];
+  const add=(r,a,b,titleRow)=>{
+    const row=ws.getRow(r);
+    if(titleRow){rTitle(row.getCell(1),a);row.height=18;}
+    else{rSub(row.getCell(1),a);rData(row.getCell(2),b,false);row.height=14;}
+  };
+  ws.getRow(1).height=20;rTitle(ws.getRow(1).getCell(1),`NODUS FLOW · RESICO — ${ejercicio}`);
+  ws.getRow(2).height=13;rSub(ws.getRow(2).getCell(1),'Barajas & Quiñonez · Servicios Contables · Mexicali, B.C.');
+  ws.getRow(3).height=8;
+  add(4,'DATOS DEL CONTRIBUYENTE','',true);
+  ws.getRow(5).getCell(1).value='Nombre / Razón Social'; ws.getRow(5).getCell(2).value=nombre; rSub(ws.getRow(5).getCell(1)); rData(ws.getRow(5).getCell(2),nombre,false);ws.getRow(5).height=14;
+  ws.getRow(6).getCell(1).value='Nombre'; ws.getRow(6).getCell(2).value=nombre;
+  ws.getRow(7).getCell(1).value='Tipo de contribuyente'; ws.getRow(7).getCell(2).value=tipoPF?'Persona Física (PF)':'Persona Moral (PM)';rSub(ws.getRow(7).getCell(1));rData(ws.getRow(7).getCell(2),tipoPF?'Persona Física (PF)':'Persona Moral (PM)',false);ws.getRow(7).height=14;
+  ws.getRow(8).getCell(2).value=nombre;
+  ws.getRow(9).getCell(2).value=rfc;
+  ws.getRow(10).getCell(1).value='Año fiscal'; ws.getRow(10).getCell(2).value=parseInt(ejercicio);rSub(ws.getRow(10).getCell(1));rData(ws.getRow(10).getCell(2),parseInt(ejercicio),false);ws.getRow(10).height=14;
+  ws.getRow(17).getCell(1).value='Zona IVA'; ws.getRow(17).getCell(2).value=frontera?'Frontera Norte (8%)':'General (16%)';rSub(ws.getRow(17).getCell(1));rData(ws.getRow(17).getCell(2),frontera?'Frontera Norte (8%)':'General (16%)',false);ws.getRow(17).height=14;
+  // G19 = tasa IVA (para referencia de otras hojas)
+  ws.getRow(19).getCell(7).value=frontera?0.08:0.16;
+  ws.views=[{state:'normal',showGridLines:false}];
+}
+
+// ── BUILDSHEET CAPTURA_MENSUAL ────────────────────────────────────────────────
+function buildSheetCaptura(wb,resumen,ejercicio,rfc,nombre,tipoPF){
+  const ws=wb.addWorksheet('CAPTURA_MENSUAL');
+  ws.columns=[{key:'a',width:14},{key:'b',width:18},{key:'c',width:16},{key:'d',width:16},{key:'e',width:14},{key:'f',width:14},{key:'g',width:18},{key:'h',width:14},{key:'i',width:16},{key:'j',width:22},{key:'k',width:18},{key:'l',width:18},{key:'m',width:18}];
+  let row=1;
+  {const r=ws.getRow(row);rTitle(r.getCell(1),`CAPTURA MENSUAL — INGRESOS, IVA Y RETENCIONES`);r.height=18;row++;}
+  {const r=ws.getRow(row);rSub(r.getCell(1),`${nombre}  |  RFC: ${rfc}  |  Tipo: ${tipoPF?'Persona Física':'Persona Moral'}  |  Año: ${ejercicio}`);r.height=14;row++;row++;}
+  const hdrs=['Mes','Ingresos Cobrados\n(sin IVA)','IVA Cobrado\n(Trasladado)','IVA Pagado\n(Acreditable)','Ret.ISR\nRecibida\n(1.25%)','Ret.IVA\nRecibida\n(10.67%)','Gastos\nDeducibles\n(solo PM)','IVA de\nGastos','Otros\nIngresos\nExentos','Notas','Fecha\nDecl.ISR','Fecha\nDecl.IVA','Fecha\nDIOT'];
+  {const r=ws.getRow(row);hdrs.forEach((h,i)=>{rHdr(r.getCell(i+1),h);});r.height=32;row++;}
+  for(let mi=0;mi<12;mi++){
+    const m=resumen[mi];
+    const r=ws.getRow(row);
+    rData(r.getCell(1),MESES_FULL[mi],false);
+    r.getCell(2).value=r2(m.ingresos);r.getCell(2).numFmt='#,##0.00';rData(r.getCell(2),r2(m.ingresos),true);
+    r.getCell(3).value=r2(m.iva16Cob+m.iva8Cob);r.getCell(3).numFmt='#,##0.00';rData(r.getCell(3),r2(m.iva16Cob+m.iva8Cob),true);
+    r.getCell(4).value=r2(m.ivaAcredRec);r.getCell(4).numFmt='#,##0.00';rData(r.getCell(4),r2(m.ivaAcredRec),true);
+    r.getCell(5).value=r2(m.retISR);r.getCell(5).numFmt='#,##0.00';rData(r.getCell(5),r2(m.retISR),true);
+    r.getCell(6).value=r2(m.retIVA);r.getCell(6).numFmt='#,##0.00';rData(r.getCell(6),r2(m.retIVA),true);
+    r.getCell(7).value=r2(m.deducciones);r.getCell(7).numFmt='#,##0.00';rData(r.getCell(7),r2(m.deducciones),true);
+    rData(r.getCell(8),'',false);rData(r.getCell(9),'',false);rData(r.getCell(10),'',false);
+    rData(r.getCell(11),'',false);rData(r.getCell(12),'',false);rData(r.getCell(13),'',false);
+    r.height=13;row++;
+  }
+  {const r=ws.getRow(row);
+    rTot(r.getCell(1),'TOTALES ANUALES',false);
+    const tots=[1,2,3,4,5,6].map(i=>resumen.reduce((a,m)=>{const vals=[m.ingresos,m.iva16Cob+m.iva8Cob,m.ivaAcredRec,m.retISR,m.retIVA,m.deducciones];return a+vals[i-1];},0));
+    tots.forEach((t,i)=>{r.getCell(i+2).value=r2(t);r.getCell(i+2).numFmt='#,##0.00';rTot(r.getCell(i+2),r2(t),true);});
+    r.height=15;row++;row++;
+  }
+  // Alerta límite
+  {const r=ws.getRow(row);
+    const ingTotal=resumen.reduce((a,m)=>a+m.ingresos,0);
+    const limite=tipoPF?3500000:35000000;
+    const msg=ingTotal>limite?`⚠  ALERTA: Ingresos anuales $${fmt(ingTotal)} superan límite RESICO ${tipoPF?'PF':'PM'} ($${fmt(limite)}) — REVISAR`:`✅  Ingresos dentro del límite RESICO ${tipoPF?'PF':'PM'} ($${fmt(limite)})`;
+    r.getCell(1).value=msg;
+    r.getCell(1).font={name:FONT,size:9,bold:true,color:{argb:ingTotal>limite?argb(C.rWarnFg):argb(C.rOkFg)}};
+    r.getCell(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:ingTotal>limite?argb(C.rWarnBg):argb(C.rOkBg)}};
+    r.height=14;
+  }
+  ws.views=[{state:'normal',showGridLines:true}];
+}
+
+// ── BUILDSHEET CÉDULA (igual al original) ────────────────────────────────────
+function buildSheet(wb,mi,me,mr,mpE,mpR,rfcFinal,nombreFinal,ejercicio){
+  const ws=wb.addWorksheet(MESES[mi]);
+  const mesAll=[...me,...mr];
+  const clavesSet=new Set();mesAll.forEach(d=>{if(d.impuestos)Object.keys(d.impuestos).forEach(k=>clavesSet.add(k));});
+  const claves=[...clavesSet].sort((a,b)=>{const aT=a.startsWith('T_'),bT=b.startsWith('T_');if(aT&&!bT)return -1;if(!aT&&bT)return 1;return a.localeCompare(b);});
+  const flags={claves,tieneDesc:mesAll.some(d=>d.descuento>0),tieneTipoCambio:mesAll.some(d=>d.moneda!=='MXN'&&d.tipoCambio&&d.tipoCambio!==1)};
+  const cols=[{key:'concepto',width:16},{key:'folio',width:14},{key:'metodo',width:12},{key:'folioRel',width:14},{key:'fechaPago',width:12},{key:'moneda',width:7}];
+  if(flags.tieneTipoCambio)cols.push({key:'tc',width:13});
+  cols.push({key:'uuid',width:38},{key:'rfcE',width:14},{key:'nomE',width:32},{key:'rfcR',width:14},{key:'nomR',width:32},{key:'fechaE',width:20},{key:'fechaCert',width:20},{key:'pac',width:16},{key:'total',width:13},{key:'importe',width:13});
+  claves.forEach((_,i)=>cols.push({key:'imp'+i,width:11}));
+  if(flags.tieneDesc)cols.push({key:'desc',width:11});
+  cols.push({key:'efecto',width:10},{key:'estatusCan',width:22},{key:'estado',width:10},{key:'procCan',width:22},{key:'fechaSol',width:20},{key:'fechaCan',width:20},{key:'rfcTercero',width:18},{key:'motivo',width:14},{key:'folioSust',width:14});
+  ws.columns=cols.map(c=>({header:'',key:c.key,width:c.width}));
+  let row=1;
+  // EMITIDAS
+  {const r=ws.getRow(row);applyTitle(r.getCell(1));r.getCell(1).value=`${MESES_FULL[mi]} EMITIDAS`;r.height=16;row++;}
+  row+=2;
+  {const r=ws.getRow(row);let c=1;applyHdr(r.getCell(c++));const hdrs=['No. Factura','Metodo de Pago','Folio Relacionado','Fecha de Pago','Moneda'];hdrs.forEach(h=>{applyHdr(r.getCell(c));r.getCell(c++).value=h;});if(flags.tieneTipoCambio){applyHdr(r.getCell(c));r.getCell(c++).value='Tipo de Cambio';}['Folio Fiscal','RFC Emisor','Nombre o Razón Social del Emisor','RFC Receptor','Nombre o Razón Social del Receptor','Fecha de Emisión','Fecha de Certificación','PAC que Certificó','Total','Importe'].forEach(h=>{applyHdr(r.getCell(c));r.getCell(c++).value=h;});claves.forEach(k=>{applyHdr(r.getCell(c));r.getCell(c++).value=nombreColumna(k);});if(flags.tieneDesc){applyHdr(r.getCell(c));r.getCell(c++).value='Descuento';}['Efecto del Comprobante','Estatus de cancelación','Estado del Comprobante','Estatus Proceso Cancelación','Fecha Solicitud Cancelación','Fecha de Cancelación','RFC a cuenta de terceros','Motivo','Folio de Sustitución'].forEach(h=>{applyHdr(r.getCell(c));r.getCell(c++).value=h;});r.height=13;row++;}
+  if(me.length===0){const r=ws.getRow(row);for(let c=1;c<=cols.length;c++){applyData(r.getCell(c),false);r.getCell(c).value='-';}r.height=13;row++;}
+  else{me.forEach(d=>{const cancel=!d.esVigente;const r=ws.getRow(row);let c=1;applyData(r.getCell(c++),cancel);setV(r.getCell(c++),d.folio,applyData,cancel);setV(r.getCell(c++),d.metodoPago||d.formaPago||'',applyData,cancel);applyData(r.getCell(c++),cancel);applyData(r.getCell(c++),cancel);setV(r.getCell(c++),d.moneda,applyData,cancel);if(flags.tieneTipoCambio){if(d.moneda!=='MXN'){r.getCell(c).value=d.tipoCambio;applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;}setV(r.getCell(c++),d.uuid,applyData,cancel);setV(r.getCell(c++),d.rfcEmisor,applyData,cancel);setV(r.getCell(c++),d.nombreEmisor,applyData,cancel);setV(r.getCell(c++),d.rfcReceptor,applyData,cancel);setV(r.getCell(c++),d.nombreReceptor,applyData,cancel);setV(r.getCell(c++),d.fecha,applyData,cancel);setV(r.getCell(c++),d.fechaCert,applyData,cancel);setV(r.getCell(c++),d.noCertSAT||'',applyData,cancel);if(d.total){r.getCell(c).value=r2(d.total);applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;if(d.subtotal){r.getCell(c).value=r2(d.subtotal);applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;claves.forEach(k=>{const v=d.impuestos&&d.impuestos[k]?r2(d.impuestos[k]):null;if(v){r.getCell(c).value=v;applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;});if(flags.tieneDesc){if(d.descuento>0){r.getCell(c).value=r2(d.descuento);applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;}setV(r.getCell(c++),'Ingreso',applyData,cancel);setV(r.getCell(c++),'Cancelable sin aceptación',applyData,cancel);setV(r.getCell(c++),d.esVigente?'Vigente':(d.estadoRaw||'Cancelado'),applyData,cancel);for(let x=0;x<6;x++){applyData(r.getCell(c++),cancel);}r.height=13;row++;});}
+  row++;
+  {const r=ws.getRow(row);let c=1;const bt=(flags.tieneTipoCambio?7:6)+7;for(let x=0;x<bt;x++){applyTotalLbl(r.getCell(c++));}applyTotalLbl(r.getCell(c));r.getCell(c++).value='TOTAL';const tT=me.reduce((a,d)=>a+(d.total||0),0),tI=me.reduce((a,d)=>a+(d.subtotal||0),0);r.getCell(c).value=r2(tT);applyTotal(r.getCell(c++));r.getCell(c).value=r2(tI);applyTotal(r.getCell(c++));claves.forEach(k=>{const s=me.reduce((a,d)=>a+((d.impuestos&&d.impuestos[k])||0),0);if(s>0){r.getCell(c).value=r2(s);applyTotal(r.getCell(c));}else applyTotalLbl(r.getCell(c));c++;});if(flags.tieneDesc){const s=me.reduce((a,d)=>a+(d.descuento||0),0);if(s>0){r.getCell(c).value=r2(s);applyTotal(r.getCell(c));}else applyTotalLbl(r.getCell(c));c++;}r.height=14;row++;}
+  row++;
+  // RECIBIDAS
+  {const r=ws.getRow(row);applyTitle(r.getCell(1));r.getCell(1).value=`${MESES_FULL[mi]} RECIBIDAS`;r.height=16;row++;}
+  row++;
+  {const r=ws.getRow(row);let c=1;applyHdr(r.getCell(c));r.getCell(c++).value='Concepto';applyHdr(r.getCell(c));r.getCell(c++).value='Uso CFDI';['Metodo de pago','Folio Relacionado','Fecha de Pago','Moneda'].forEach(h=>{applyHdr(r.getCell(c));r.getCell(c++).value=h;});if(flags.tieneTipoCambio){applyHdr(r.getCell(c));r.getCell(c++).value='Tipo de Cambio';}['Folio Fiscal','RFC Emisor','Nombre o Razón Social del Emisor','RFC Receptor','Nombre o Razón Social del Receptor','Fecha de Emisión','Fecha de Certificación','PAC que Certificó','Total','Importe'].forEach(h=>{applyHdr(r.getCell(c));r.getCell(c++).value=h;});claves.forEach(k=>{applyHdr(r.getCell(c));r.getCell(c++).value=nombreColumna(k);});if(flags.tieneDesc){applyHdr(r.getCell(c));r.getCell(c++).value='Descuento';}['Efecto del Comprobante','Estatus de cancelación','Estado del Comprobante','Estatus Proceso Cancelación','Fecha Solicitud Cancelación','Fecha de Cancelación','RFC a cuenta de terceros'].forEach(h=>{applyHdr(r.getCell(c));r.getCell(c++).value=h;});r.height=13;row++;}
+  if(mr.length===0){const r=ws.getRow(row);for(let c=1;c<=cols.length;c++){applyData(r.getCell(c),false);r.getCell(c).value='-';}r.height=13;row++;}
+  else{mr.forEach(d=>{const cancel=!d.esVigente;const r=ws.getRow(row);let c=1;setV(r.getCell(c++),d.conceptoLocal||'',applyData,cancel);setV(r.getCell(c++),d.usoCFDI,applyData,cancel);setV(r.getCell(c++),d.metodoPago||d.formaPago||'',applyData,cancel);applyData(r.getCell(c++),cancel);applyData(r.getCell(c++),cancel);setV(r.getCell(c++),d.moneda,applyData,cancel);if(flags.tieneTipoCambio){if(d.moneda!=='MXN'){r.getCell(c).value=d.tipoCambio;applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;}setV(r.getCell(c++),d.uuid,applyData,cancel);setV(r.getCell(c++),d.rfcEmisor,applyData,cancel);setV(r.getCell(c++),d.nombreEmisor,applyData,cancel);setV(r.getCell(c++),d.rfcReceptor,applyData,cancel);setV(r.getCell(c++),d.nombreReceptor,applyData,cancel);setV(r.getCell(c++),d.fecha,applyData,cancel);setV(r.getCell(c++),d.fechaCert,applyData,cancel);applyData(r.getCell(c++),cancel);if(d.total){r.getCell(c).value=r2(d.total);applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;if(d.subtotal){r.getCell(c).value=r2(d.subtotal);applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;claves.forEach(k=>{const v=d.impuestos&&d.impuestos[k]?r2(d.impuestos[k]):null;if(v){r.getCell(c).value=v;applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;});if(flags.tieneDesc){if(d.descuento>0){r.getCell(c).value=r2(d.descuento);applyNum(r.getCell(c),cancel);}else applyData(r.getCell(c),cancel);c++;}setV(r.getCell(c++),'Egreso',applyData,cancel);setV(r.getCell(c++),'Cancelable sin aceptación',applyData,cancel);setV(r.getCell(c++),d.esVigente?'Vigente':(d.estadoRaw||'Cancelado'),applyData,cancel);for(let x=0;x<4;x++){applyData(r.getCell(c++),cancel);}r.height=13;row++;});}
+  row++;
+  {const r=ws.getRow(row);let c=1;const bt=(flags.tieneTipoCambio?7:6)+7;for(let x=0;x<bt;x++){applyTotalLbl(r.getCell(c++));}applyTotalLbl(r.getCell(c));r.getCell(c++).value='TOTAL';const tT=mr.reduce((a,d)=>a+(d.total||0),0),tI=mr.reduce((a,d)=>a+(d.subtotal||0),0);r.getCell(c).value=r2(tT);applyTotal(r.getCell(c++));r.getCell(c).value=r2(tI);applyTotal(r.getCell(c++));claves.forEach(k=>{const s=mr.reduce((a,d)=>a+((d.impuestos&&d.impuestos[k])||0),0);if(s>0){r.getCell(c).value=r2(s);applyTotal(r.getCell(c));}else applyTotalLbl(r.getCell(c));c++;});if(flags.tieneDesc){const s=mr.reduce((a,d)=>a+(d.descuento||0),0);if(s>0){r.getCell(c).value=r2(s);applyTotal(r.getCell(c));}else applyTotalLbl(r.getCell(c));c++;}r.height=14;row++;}
+  // Complementos de pago
+  function buildCompTable(lista,titulo,esI){
+    if(!lista||lista.length===0)return;
+    row+=2;
+    const bgT=esI?'002060':'3B1E6E',bgH=esI?'1F497D':'5C3299';
+    function apT(c){c.font={name:FONT,size:10,bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+bgT}};c.alignment={horizontal:'left',vertical:'middle'};}
+    function apH(c){c.font={name:FONT,size:8,bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+bgH}};c.alignment={horizontal:'center',vertical:'middle'};c.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};}
+    {const r=ws.getRow(row);apT(r.getCell(1));r.getCell(1).value=titulo;r.height=15;row++;}
+    const hdrs=['Folio','UUID','RFC Emisor','Nombre Emisor','RFC Receptor','Nombre Receptor','Fecha Pago','Forma Pago','Moneda','No. Operación','Monto'];
+    {const r=ws.getRow(row);hdrs.forEach((h,i)=>{apH(r.getCell(i+1));r.getCell(i+1).value=h;});r.height=13;row++;}
+    let tot=0;
+    lista.forEach(d=>{
+      const pd=d.pagosData;if(!pd)return;
+      pd.pagos.forEach((pago,pi)=>{
+        const folio=`${pd.serie?pd.serie+'-':''}${pd.folio}${pd.pagos.length>1?' P'+(pi+1):''}`;
+        {const r=ws.getRow(row);function ap(c,v,center){applyPayData(c);c.value=v;if(center)c.alignment={horizontal:'center',vertical:'middle'};}ap(r.getCell(1),folio,true);ap(r.getCell(2),pd.uuid,false);ap(r.getCell(3),pd.rfcEmisor,false);ap(r.getCell(4),pd.nombreEmisor,false);ap(r.getCell(5),pd.rfcReceptor,false);ap(r.getCell(6),pd.nombreReceptor,false);ap(r.getCell(7),pago.fechaPago,true);ap(r.getCell(8),pago.formaPago,true);ap(r.getCell(9),pago.monedaP,true);ap(r.getCell(10),pago.numOperacion||'—',true);r.getCell(11).value=r2(pago.monto);applyPayNum(r.getCell(11));r.height=13;row++;tot+=pago.monto;}
+      });
+    });
+    {const r=ws.getRow(row);for(let c=1;c<=10;c++)applyTotalLbl(r.getCell(c));r.getCell(1).value='TOTAL';r.getCell(11).value=r2(tot);applyTotal(r.getCell(11));r.height=14;row++;}
+  }
+  if(mpE.length>0)buildCompTable(mpE,`${MESES_FULL[mi]} — COMPLEMENTOS DE PAGO — INGRESO`,true);
+  if(mpR.length>0)buildCompTable(mpR,`${MESES_FULL[mi]} — COMPLEMENTOS DE PAGO — EGRESO`,false);
+  ws.views=[{state:'normal',showGridLines:true}];
+}
+
+// ── ISR PF ────────────────────────────────────────────────────────────────────
+function buildSheetISR_PF(wb,resumen,ejercicio,rfc,nombre){
+  const ws=wb.addWorksheet('ISR_PF');
+  ws.columns=[{key:'a',width:14},{key:'b',width:18},{key:'c',width:12},{key:'d',width:14},{key:'e',width:16},{key:'f',width:16},{key:'g',width:16},{key:'h',width:14},{key:'i',width:16},{key:'j',width:16},{key:'k',width:14}];
+  let row=1;
+  rTitle(ws.getRow(row).getCell(1),`CÁLCULO ISR MENSUAL — PERSONA FÍSICA RESICO  (Art. 113-E LISR) · ${ejercicio}`);ws.getRow(row).height=18;row++;
+  rSub(ws.getRow(row).getCell(1),`${nombre}  |  RFC: ${rfc}  |  Año: ${ejercicio}`);ws.getRow(row).height=14;row++;
+  rSub(ws.getRow(row).getCell(1),`${nombre}  |  RFC: ${rfc}  |  Año: ${ejercicio}`);ws.getRow(row).height=14;// row 3 para referencia PORTADA
+  row=5;
+  const hdrs=['Mes','Ingresos Mes\n(sin IVA)','Tasa ISR\nMensual','ISR\nDeterminado','Ret.ISR\nRecibida','ISR Prov.\na Pagar','Acumulado\nIngresos','Tasa ISR\nAnual Est.','ISR Anual\nEstimado','Saldo Acum.\nPagado','Estatus'];
+  {const r=ws.getRow(row);hdrs.forEach((h,i)=>{rHdr(r.getCell(i+1),h);});r.height=32;row++;}
+  let acumIng=0,acumPag=0,totalISR=0;
+  for(let mi=0;mi<12;mi++){
+    const m=resumen[mi];if(m.ingresos===0&&m.retISR===0)continue;
+    acumIng+=m.ingresos;
+    const tasaM=tasaISR_PF_M(m.ingresos);
+    const isrDet=r2(m.ingresos*tasaM);
+    const prov=Math.max(0,r2(isrDet-m.retISR));
+    const tasaA=tasaISR_PF_A(acumIng);
+    const isrA=r2(acumIng*tasaA);
+    acumPag+=prov;totalISR+=prov;
+    const r=ws.getRow(row);
+    rData(r.getCell(1),MESES_FULL[mi],false);rData(r.getCell(2),m.ingresos,true);
+    r.getCell(3).value=tasaM;r.getCell(3).numFmt='0.0%';rData(r.getCell(3),tasaM,false);r.getCell(3).numFmt='0.0%';
+    rData(r.getCell(4),isrDet,true);rData(r.getCell(5),m.retISR,true);rSem(r.getCell(6),prov);
+    rData(r.getCell(7),acumIng,true);
+    r.getCell(8).value=tasaA;r.getCell(8).numFmt='0.0%';rData(r.getCell(8),tasaA,false);r.getCell(8).numFmt='0.0%';
+    rData(r.getCell(9),isrA,true);rData(r.getCell(10),acumPag,true);
+    const ok=prov<=0;r.getCell(11).value=ok?'✅ Al día':'⚠ A pagar';r.getCell(11).font={name:FONT,size:8,bold:true,color:{argb:ok?argb(C.rOkFg):argb(C.rWarnFg)}};r.getCell(11).fill={type:'pattern',pattern:'solid',fgColor:{argb:ok?argb(C.rOkBg):argb(C.rWarnBg)}};r.getCell(11).alignment={horizontal:'center',vertical:'middle'};
+    r.height=13;row++;
+  }
+  {const r=ws.getRow(row);rTot(r.getCell(1),'TOTAL ANUAL',false);r.getCell(6).value=r2(totalISR);rTot(r.getCell(6),r2(totalISR),true);r.height=15;row++;}
+  ws.views=[{state:'normal',showGridLines:false}];
+}
+
+// ── ISR PM ────────────────────────────────────────────────────────────────────
+function buildSheetISR_PM(wb,resumen,ejercicio,rfc,nombre){
+  const ws=wb.addWorksheet('ISR_PM');
+  ws.columns=[{key:'a',width:14},{key:'b',width:18},{key:'c',width:18},{key:'d',width:14},{key:'e',width:16},{key:'f',width:16},{key:'g',width:16},{key:'h',width:16},{key:'i',width:16},{key:'j',width:16},{key:'k',width:14}];
+  let row=1;
+  rTitle(ws.getRow(row).getCell(1),`CÁLCULO ISR MENSUAL — PERSONA MORAL RESICO  (Arts. 206-207 LISR) · ${ejercicio}`);ws.getRow(row).height=18;row++;
+  rSub(ws.getRow(row).getCell(1),`${nombre}  |  RFC: ${rfc}  |  Tasa: 30% · Límite: $35,000,000`);ws.getRow(row).height=14;row++;row++;
+  rSub(ws.getRow(row).getCell(1),'Metodología: Base Gravable Acumulada = Ingresos Cobrados Acum. − Deducciones Pagadas Acum. | ISR Prov. = (Base × 30%) − Pagos Anteriores');ws.getRow(row).height=14;row++;row++;
+  const hdrs=['Mes','Ingresos\nCobrados','Deducciones\nPagadas','Utilidad\nMensual','Acum.\nIngresos','Acum.\nDeducciones','Base\nGravable Acum.','ISR Anual\nEst.(30%)','Pagos\nAnteriores','ISR Prov.\na Pagar','Saldo\nAcum.'];
+  {const r=ws.getRow(row);hdrs.forEach((h,i)=>{rHdr(r.getCell(i+1),h);});r.height=32;row++;}
+  let acumIng=0,acumDed=0,acumPag=0,totalISR=0;
+  for(let mi=0;mi<12;mi++){
+    const m=resumen[mi];if(m.ingresos===0&&m.deducciones===0)continue;
+    acumIng+=m.ingresos;acumDed+=m.deducciones;
+    const base=Math.max(0,acumIng-acumDed);
+    const isrA=r2(base*0.30);
+    const prov=Math.max(0,r2(isrA-acumPag));
+    const prevPag=acumPag;acumPag+=prov;totalISR+=prov;
+    const r=ws.getRow(row);
+    rData(r.getCell(1),MESES_FULL[mi],false);rData(r.getCell(2),m.ingresos,true);rData(r.getCell(3),m.deducciones,true);rData(r.getCell(4),m.ingresos-m.deducciones,true);rData(r.getCell(5),acumIng,true);rData(r.getCell(6),acumDed,true);rData(r.getCell(7),base,true);rData(r.getCell(8),isrA,true);rData(r.getCell(9),prevPag,true);rSem(r.getCell(10),prov);
+    r.getCell(11).value=r2(acumPag);rData(r.getCell(11),acumPag,true);
+    r.height=13;row++;
+  }
+  {const r=ws.getRow(row);rTot(r.getCell(1),'TOTAL ANUAL',false);rTot(r.getCell(10),totalISR,true);r.height=15;}
+  ws.views=[{state:'normal',showGridLines:false}];
+}
+
+// ── IVA ───────────────────────────────────────────────────────────────────────
+function buildSheetIVA(wb,resumen,ejercicio,rfc,nombre,frontera){
+  const ws=wb.addWorksheet('IVA');
+  ws.columns=[{key:'a',width:14},{key:'b',width:16},{key:'c',width:16},{key:'d',width:16},{key:'e',width:14},{key:'f',width:14},{key:'g',width:16},{key:'h',width:16},{key:'i',width:16},{key:'j',width:16},{key:'k',width:16}];
+  let row=1;
+  rTitle(ws.getRow(row).getCell(1),`DETERMINACIÓN MENSUAL DE IVA — RESICO PF y PM · ${ejercicio}`);ws.getRow(row).height=18;row++;
+  rSub(ws.getRow(row).getCell(1),`${nombre}  |  RFC: ${rfc}  |  Tasa IVA: ${frontera?'8%':'16%'}  |  Metodología: IVA Cobrado − Acreditable − Retenciones IVA`);ws.getRow(row).height=14;row++;row++;
+  const hdrs=['Mes','IVA Trasl.\nCobrado','IVA\nAcreditable\nPagado','Ret.IVA\nRecibida','IVA\nCausado\nNeto','IVA a Pagar\n/(Saldo Favor)','Acum.\nTrasladado','Acum.\nAcreditable','Acum.\nRetenciones','Saldo\nAcum.','Observaciones'];
+  {const r=ws.getRow(row);hdrs.forEach((h,i)=>{rHdr(r.getCell(i+1),h);});r.height=32;row++;}
+  let acumT=0,acumA=0,acumRet=0,acumS=0,totalPagar=0;
+  for(let mi=0;mi<12;mi++){
+    const m=resumen[mi];
+    const ivaCob=m.iva16Cob+m.iva8Cob;if(ivaCob===0&&m.ivaAcredRec===0)continue;
+    const neto=r2(ivaCob-m.ivaAcredRec-m.retIVA);
+    acumT+=ivaCob;acumA+=m.ivaAcredRec;acumRet+=m.retIVA;acumS+=neto;
+    if(neto>0)totalPagar+=neto;
+    const r=ws.getRow(row);
+    rData(r.getCell(1),MESES_FULL[mi],false);rData(r.getCell(2),ivaCob,true);rData(r.getCell(3),m.ivaAcredRec,true);rData(r.getCell(4),m.retIVA,true);rData(r.getCell(5),neto,true);rSem(r.getCell(6),neto);rData(r.getCell(7),acumT,true);rData(r.getCell(8),acumA,true);rData(r.getCell(9),acumRet,true);rData(r.getCell(10),acumS,true);
+    const ok=neto<=0;r.getCell(11).value=ok?'✅ Saldo a favor':'⚠ A pagar';r.getCell(11).font={name:FONT,size:8,bold:true,color:{argb:ok?argb(C.rOkFg):argb(C.rWarnFg)}};r.getCell(11).fill={type:'pattern',pattern:'solid',fgColor:{argb:ok?argb(C.rOkBg):argb(C.rWarnBg)}};r.getCell(11).alignment={horizontal:'center',vertical:'middle'};
+    r.height=13;row++;
+  }
+  {const r=ws.getRow(row);rTot(r.getCell(1),'TOTAL ANUAL',false);rTot(r.getCell(2),resumen.reduce((a,m)=>a+m.iva16Cob+m.iva8Cob,0),true);rTot(r.getCell(3),resumen.reduce((a,m)=>a+m.ivaAcredRec,0),true);rTot(r.getCell(4),resumen.reduce((a,m)=>a+m.retIVA,0),true);rTot(r.getCell(6),acumS,true);r.height=15;}
+  ws.views=[{state:'normal',showGridLines:false}];
+}
+
+// ── DIOT ──────────────────────────────────────────────────────────────────────
+function buildSheetDIOT(wb,resumen,ejercicio,rfc,nombre){
+  const ws=wb.addWorksheet('DIOT');
+  ws.columns=[{key:'a',width:14},{key:'b',width:16},{key:'c',width:16},{key:'d',width:16},{key:'e',width:16},{key:'f',width:16},{key:'g',width:16},{key:'h',width:16},{key:'i',width:14},{key:'j',width:18},{key:'k',width:18},{key:'l',width:18}];
+  let row=1;
+  rTitle(ws.getRow(row).getCell(1),`DIOT — DECLARACIÓN INFORMATIVA DE OPERACIONES CON TERCEROS · ${ejercicio}`);ws.getRow(row).height=18;row++;
+  rSub(ws.getRow(row).getCell(1),'Presentación: Mensual  |  Fecha límite: día 17 del mes siguiente  |  Obligación: Art. 32 LIVA');ws.getRow(row).height=14;row++;
+  rSub(ws.getRow(row).getCell(1),'RESUMEN MENSUAL — Los montos en B, C y D se generan automáticamente de los XMLs. Capture el detalle de proveedores en la tabla inferior (fila 21+).');ws.getRow(row).height=14;row++;row++;
+  const hdrs=['Mes','IVA\nTrasladado','IVA\nAcreditable','Ret.IVA\nEfectuada','Valor\nActos 16%','Valor\nActos 8%','Valor\nActos\nExentos','Valor\nNo Objeto','Núm.\nProveedores','Fecha\nPresentación','Núm.\nConfirmación','Acuse'];
+  {const r=ws.getRow(row);hdrs.forEach((h,i)=>{rHdr(r.getCell(i+1),h);});r.height=32;row++;}
+  for(let mi=0;mi<12;mi++){
+    const m=resumen[mi];
+    const r=ws.getRow(row);
+    rData(r.getCell(1),MESES_FULL[mi],false);
+    rData(r.getCell(2),m.iva16Cob+m.iva8Cob,true);rData(r.getCell(3),m.ivaAcredRec,true);rData(r.getCell(4),m.retIVA,true);
+    rData(r.getCell(5),m.iva16Cob>0?r2(m.iva16Cob/0.16):0,true);rData(r.getCell(6),m.iva8Cob>0?r2(m.iva8Cob/0.08):0,true);
+    rData(r.getCell(7),0,true);rData(r.getCell(8),0,true);rData(r.getCell(9),0,false);rData(r.getCell(10),'',false);rData(r.getCell(11),'',false);rData(r.getCell(12),'',false);
+    r.height=13;row++;
+  }
+  {const r=ws.getRow(row);rTot(r.getCell(1),'TOTALES',false);rTot(r.getCell(2),resumen.reduce((a,m)=>a+m.iva16Cob+m.iva8Cob,0),true);rTot(r.getCell(3),resumen.reduce((a,m)=>a+m.ivaAcredRec,0),true);rTot(r.getCell(4),resumen.reduce((a,m)=>a+m.retIVA,0),true);r.height=15;row++;row++;}
+  // Tabla detalle proveedores (vacía, para captura manual)
+  {const r=ws.getRow(row);rSub(r.getCell(1),'DETALLE DE PROVEEDORES — Capture aquí el registro mensual por proveedor');r.height=15;row++;}
+  const dHdrs=['Mes','RFC Proveedor','Nombre / Razón Social','Tipo\nTercero','Tipo\nOp.','Valor\nActos 16%','Valor\nActos 8%','Valor\nExentos','Valor\nNo Objeto','IVA\nPagado','IVA\nRetenido','CFDI\nRelacionado'];
+  {const r=ws.getRow(row);dHdrs.forEach((h,i)=>{rHdr(r.getCell(i+1),h);});r.height=28;row++;}
+  for(let i=0;i<5;i++){const r=ws.getRow(row);for(let c=1;c<=12;c++)rData(r.getCell(c),'',false);r.height=13;row++;}
+  ws.views=[{state:'normal',showGridLines:true}];
+}
+
+// ── SEMÁFORO ──────────────────────────────────────────────────────────────────
+function buildSheetSemaforo(wb,resumen,ejercicio,rfc,nombre,tipoPF){
+  const ws=wb.addWorksheet('SEMÁFORO');
+  ws.columns=[{key:'a',width:14},{key:'b',width:22},{key:'c',width:20},{key:'d',width:18},{key:'e',width:10},{key:'f',width:20},{key:'g',width:16},{key:'h',width:16},{key:'i',width:30}];
+  let row=1;
+  rTitle(ws.getRow(row).getCell(1),`🚦  SEMÁFORO DE CUMPLIMIENTO FISCAL — RESICO · ${ejercicio}`);ws.getRow(row).height=18;row++;
+  rSub(ws.getRow(row).getCell(1),`${nombre}  |  RFC: ${rfc}  |  Año: ${ejercicio}  |  Tipo: ${tipoPF?'Persona Física':'Persona Moral'}`);ws.getRow(row).height=14;row++;
+  rSub(ws.getRow(row).getCell(1),'🟢 AL DÍA (fecha capturada y ≥ hoy)   |   🟡 POR VENCER (≤ 5 días)   |   🔴 VENCIDO   |   ⚪ PENDIENTE (sin fecha)');ws.getRow(row).height=14;row++;row++;
+  const hdrs=['Mes','Obligación','Fecha Límite\n(Referencia)','Fecha\nPresentada','Días\nDif.','Estatus','ISR\nProvisional','IVA\nMensual','Observaciones'];
+  {const r=ws.getRow(row);hdrs.forEach((h,i)=>{rHdr(r.getCell(i+1),h);});r.height=28;row++;}
+  // Calcular ISR e IVA por mes
+  let acumIng=0,acumDed=0,acumPag=0;
+  const isrPorMes=Array(12).fill(0);
+  const ivaPorMes=Array(12).fill(0);
+  if(tipoPF){
+    let aI=0,aP=0;
+    for(let mi=0;mi<12;mi++){const m=resumen[mi];if(m.ingresos===0)continue;aI+=m.ingresos;const t=tasaISR_PF_M(m.ingresos);const det=r2(m.ingresos*t);isrPorMes[mi]=Math.max(0,r2(det-m.retISR));aP+=isrPorMes[mi];}
+  } else {
+    let aI=0,aD=0,aP=0;
+    for(let mi=0;mi<12;mi++){const m=resumen[mi];if(m.ingresos===0&&m.deducciones===0)continue;aI+=m.ingresos;aD+=m.deducciones;const base=Math.max(0,aI-aD);const est=r2(base*0.30);const p=Math.max(0,r2(est-aP));isrPorMes[mi]=p;aP+=p;}
+  }
+  for(let mi=0;mi<12;mi++){const m=resumen[mi];ivaPorMes[mi]=r2(m.iva16Cob+m.iva8Cob-m.ivaAcredRec-m.retIVA);}
+  // 3 filas por mes (ISR, IVA, DIOT)
+  const obligaciones=['ISR Pago Provisional','IVA Pago Mensual','DIOT Informativa'];
+  for(let mi=0;mi<12;mi++){
+    obligaciones.forEach((ob,oi)=>{
+      const r=ws.getRow(row);
+      rData(r.getCell(1),MESES_FULL[mi],false);
+      rData(r.getCell(2),ob,false);
+      rData(r.getCell(3),MESES_LIMITE[mi],false);
+      rData(r.getCell(4),'',false); // Fecha presentada — captura manual
+      rData(r.getCell(5),'—',false); // Días dif
+      r.getCell(6).value='⚪ Pendiente';r.getCell(6).font={name:FONT,size:8,bold:true,color:{argb:argb(C.rWarnFg)}};r.getCell(6).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFEF9C3'}};r.getCell(6).alignment={horizontal:'center',vertical:'middle'};
+      if(oi===0){rData(r.getCell(7),isrPorMes[mi],true);rData(r.getCell(8),'—',false);}
+      else if(oi===1){rData(r.getCell(7),'—',false);rData(r.getCell(8),ivaPorMes[mi],true);}
+      else{rData(r.getCell(7),'—',false);rData(r.getCell(8),'—',false);}
+      rData(r.getCell(9),'',false);
+      r.height=13;row++;
+    });
+  }
+  row++;
+  // Panel resumen
+  {const r=ws.getRow(row);rSub(r.getCell(1),'PANEL RESUMEN DE CUMPLIMIENTO');r.height=16;row++;}
+  const totalISR=isrPorMes.reduce((a,v)=>a+v,0);
+  const totalIVA=ivaPorMes.reduce((a,v)=>a+Math.max(0,v),0);
+  const panelData=[['Obligaciones Al Día 🟢','0'],['Obligaciones Por Vencer 🟡','0'],['Obligaciones Vencidas 🔴','0'],['Pendientes sin fecha ⚪',String(36)],['ISR Total Provisional Pagado','$'+fmt(totalISR)],['IVA Total Pagado en el Año','$'+fmt(totalIVA)]];
+  panelData.forEach(([lbl,val])=>{
+    const r=ws.getRow(row);rData(r.getCell(1),lbl,false);rData(r.getCell(2),val,false);r.height=13;row++;
+  });
+  ws.views=[{state:'normal',showGridLines:false}];
+}
+
+// ── ANUAL ─────────────────────────────────────────────────────────────────────
+function buildSheetAnual(wb,resumen,ejercicio,rfc,nombre,tipoPF){
+  const ws=wb.addWorksheet('ANUAL');
+  ws.columns=[{key:'a',width:42},{key:'b',width:22},{key:'c',width:22},{key:'d',width:10},{key:'e',width:22}];
+  let row=1;
+  rTitle(ws.getRow(row).getCell(1),`DECLARACIÓN ANUAL — RESICO · ${ejercicio}`);ws.getRow(row).height=18;row++;
+  rSub(ws.getRow(row).getCell(1),`${nombre}  |  RFC: ${rfc}  |  Año: ${ejercicio}  |  Tipo: ${tipoPF?'Persona Física (PF)':'Persona Moral (PM)'}`);ws.getRow(row).height=14;row++;row++;
+
+  const ingTotal=resumen.reduce((a,m)=>a+m.ingresos,0);
+  const retISRTotal=resumen.reduce((a,m)=>a+m.retISR,0);
+  const retIVATotal=resumen.reduce((a,m)=>a+m.retIVA,0);
+  const ivaTotal=resumen.reduce((a,m)=>a+m.iva16Cob+m.iva8Cob,0);
+  const ivaAcredTotal=resumen.reduce((a,m)=>a+m.ivaAcredRec,0);
+  const deducTotal=resumen.reduce((a,m)=>a+m.deducciones,0);
+
+  let isrDet=0,isrProv=0;
+  if(tipoPF){
+    const tasa=tasaISR_PF_A(ingTotal);isrDet=r2(ingTotal*tasa);
+    let aI=0,aP=0;resumen.forEach(m=>{if(m.ingresos===0)return;aI+=m.ingresos;const t=tasaISR_PF_M(m.ingresos);const d=r2(m.ingresos*t);const p=Math.max(0,r2(d-m.retISR));aP+=p;});isrProv=aP;
+  } else {
+    const base=Math.max(0,ingTotal-deducTotal);isrDet=r2(base*0.30);
+    let aI=0,aD=0,aP=0;resumen.forEach(m=>{if(m.ingresos===0&&m.deducciones===0)return;aI+=m.ingresos;aD+=m.deducciones;const base=Math.max(0,aI-aD);const est=r2(base*0.30);const p=Math.max(0,r2(est-aP));aP+=p;});isrProv=aP;
+  }
+  const isrSaldo=r2(isrDet-retISRTotal-isrProv);
+  const ivaNeto=r2(ivaTotal-ivaAcredTotal-retIVATotal);
+
+  function fila(lbl,val,nota,esTotal){
+    const r=ws.getRow(row);
+    if(esTotal){
+      rTot(r.getCell(1),lbl,false);
+      if(typeof val==='number'){r.getCell(2).value=r2(val);rTot(r.getCell(2),r2(val),true);}else{r.getCell(2).value=val;rTot(r.getCell(2),val,false);}
+      if(nota){r.getCell(3).value=nota;rTot(r.getCell(3),nota,false);}
+    } else {
+      rData(r.getCell(1),lbl,false);
+      if(typeof val==='number'){r.getCell(2).value=r2(val);rData(r.getCell(2),r2(val),true);}else{r.getCell(2).value=val;rData(r.getCell(2),val,false);}
+      if(nota){rData(r.getCell(3),nota,false);}
+    }
+    r.height=13;row++;
+  }
+  function sep(t){const r=ws.getRow(row);rSub(r.getCell(1),'■  '+t);r.height=15;row++;}
+
+  // ISR ANUAL PF
+  sep('ISR ANUAL — PERSONA FÍSICA RESICO  (Arts. 113-E y 113-F LISR)');
+  fila('Ingresos anuales totales (cobrados, sin IVA)',ingTotal,'Base para ISR');
+  if(tipoPF){fila('Tasa ISR anual aplicable (tabla SAT)',tasaISR_PF_A(ingTotal),'Según ingreso acumulado');}
+  else{fila('Deducciones anuales totales (pagadas)',deducTotal,'Solo PM');fila('Utilidad fiscal anual (Ingresos − Deducciones)',Math.max(0,ingTotal-deducTotal),'Base gravable ISR PM');fila('Tasa ISR PM','30%','Art. 206-207 LISR');}
+  fila('ISR anual determinado',isrDet,'');
+  fila('Total retenciones ISR recibidas acumuladas',retISRTotal,'Acreditables al ISR anual');
+  fila('Total pagos provisionales ISR efectuados',isrProv,'Suma de pagos mensuales');
+  {const r=ws.getRow(row);rTot(r.getCell(1),'ISR ANUAL A PAGAR  /  (SALDO A FAVOR)',false);rSem(r.getCell(2),isrSaldo);rTot(r.getCell(3),'⚠ Verificar en portal SAT antes de declarar',false);r.height=15;row++;}
+  fila('Fecha límite declaración anual',tipoPF?'Abril del año siguiente':'Marzo del año siguiente','');
+  row++;
+
+  // RESUMEN IVA
+  sep('RESUMEN IVA ANUAL');
+  fila('IVA trasladado cobrado total',ivaTotal,'');
+  fila('IVA acreditable pagado total',ivaAcredTotal,'');
+  fila('Retenciones IVA recibidas',retIVATotal,'');
+  {const r=ws.getRow(row);rTot(r.getCell(1),'SALDO IVA NETO DEL EJERCICIO',false);rSem(r.getCell(2),ivaNeto);rTot(r.getCell(3),'',false);r.height=15;row++;}
+  row++;
+
+  sep('DIOT');
+  fila('Obligación DIOT','Mensual — día 17 del mes siguiente','Art. 32 LIVA');
+  fila('Declaraciones presentadas','Ver hoja SEMÁFORO','');
+  row++;
+  {const r=ws.getRow(row);rSub(r.getCell(1),'⚠ IMPORTANTE: Este resumen es de apoyo. Verifique siempre en el portal del SAT antes de presentar declaraciones.');r.height=14;}
+  ws.views=[{state:'normal',showGridLines:false}];
+}
+</script>
+</body>
+</html>
